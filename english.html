@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>영어 회화 복습</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet"><style id="css">
+/* VOICE: friendly, brisk study companion for a few minutes a day
+   IDEA: an index-card box of phrases, one card pulled out at a time
+   PICTURE: the current card itself: red header rule, blue ruled lines, cards stacked behind
+   COLOUR and TYPE: cobalt band, white card, red rule, yellow accent; Noto Sans KR + DM Serif Display for English
+   LAYOUT: blue band with title, stats and tabs; card centred; rating row; stacks on phones */
+:root{color-scheme:light dark;--bg:light-dark(#eef1fb,#0b1233);--band:light-dark(#2340c9,#16246e);--card:light-dark(#fff,#1a2250);--ink:light-dark(#141a33,#e9ecf8);--mute:light-dark(#5b6385,#9fa8cc);--line:light-dark(#cfdaf3,#2b3672);--soft:light-dark(#e3e8f8,#222b5c);--red:#e5383b;--acc:#ffcf3f;--blue:light-dark(#2340c9,#8fa6ff);--ok:light-dark(#1d7a4f,#5fd49a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--band);color:#fff;padding:28px max(5vw,16px) 0}
+.top,nav,main{max-width:860px;margin-inline:auto}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(26px,4vw,36px);line-height:1.1;margin:0;font-weight:900;text-wrap:balance}
+h2{font-size:20px;margin:0 0 12px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:rgba(255,255,255,.14);border-radius:999px;padding:6px 14px;font-size:14px;white-space:nowrap}
+.chip b{color:var(--acc);font-size:17px;margin-right:4px}
+nav{display:flex;gap:4px;margin-top:20px;overflow-x:auto}
+nav a{flex:none;color:#dfe5ff;text-decoration:none;font-weight:500;padding:11px 18px;border-radius:12px 12px 0 0;min-height:44px}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink);font-weight:700}
+nav a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+main{padding:24px max(5vw,16px) 96px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.seg{display:inline-flex;background:var(--soft);border-radius:12px;padding:4px}
+.seg button{border:0;background:none;color:var(--mute);font:500 14px inherit;font-family:inherit;padding:8px 14px;border-radius:9px;min-height:40px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.prog{font-size:14px;color:var(--mute);white-space:nowrap}
+.pbar{height:6px;background:var(--soft);border-radius:3px;margin:12px 0 26px;overflow:hidden}.pbar i{display:block;height:100%;background:var(--blue);transition:width .3s}
+.deck{position:relative;margin:0 6px}
+.deck::before,.deck::after{content:"";position:absolute;inset:0;background:var(--card);border-radius:14px;box-shadow:0 1px 2px rgba(20,30,90,.2)}
+.deck::before{transform:rotate(-2.2deg) translateY(8px)}.deck::after{transform:rotate(1.4deg) translateY(4px)}
+.card{position:relative;z-index:1;border-radius:14px;padding:18px clamp(18px,4vw,40px) 28px;min-height:320px;box-shadow:0 22px 44px -22px rgba(20,30,90,.55);
+ background:linear-gradient(var(--card),var(--card)) top/100% 64px no-repeat,repeating-linear-gradient(transparent 0 35px,var(--line) 35px 36px) 0 64px,var(--card)}
+.card::before{content:"";position:absolute;left:0;right:0;top:62px;height:2px;background:var(--red)}
+@media(prefers-reduced-motion:no-preference){.card{animation:pull .35s ease-out}@keyframes pull{from{transform:translateY(14px);opacity:0}}}
+.meta{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mute);height:40px;align-items:center}
+.tag{background:var(--soft);color:var(--blue);border-radius:6px;padding:2px 9px;font-weight:700}
+.ko{font-size:clamp(21px,3.4vw,27px);font-weight:700;line-height:1.45;margin:30px 0 6px;text-wrap:balance}
+.en{font:clamp(25px,4.4vw,36px)/1.25 "DM Serif Display",Georgia,serif;margin:22px 0 8px;color:var(--blue);text-wrap:balance}
+.note{color:var(--mute);margin:6px 0 0}
+.ex{font-size:17px;font-style:italic;margin:14px 0 0;padding-left:12px;border-left:3px solid var(--red)}.ex .btn{min-height:36px;padding:4px 8px;vertical-align:middle}
+.ex2{font-style:italic;color:var(--mute);font-size:15px}
+.mine{margin-top:16px;padding:10px 14px;background:var(--soft);border-radius:10px;font-size:15px}
+.fb{white-space:pre-wrap;margin-top:10px;padding:12px 14px;border-left:3px solid var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--card));border-radius:0 10px 10px 0;font-size:15px}
+.try{display:flex;gap:8px;margin:22px 0 14px;align-items:stretch}
+textarea,input,select{font:16px "Noto Sans KR",sans-serif;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+textarea{resize:vertical;min-height:64px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:500 15px "Noto Sans KR",sans-serif;cursor:pointer;white-space:nowrap}
+.btn.pri{background:var(--band);border-color:var(--band);color:#fff;font-weight:700}
+.btn.ghost{border-color:transparent;background:none;color:var(--blue)}
+.btn.icon{padding:0;width:48px;flex:none}.btn.icon.on{background:var(--red);border-color:var(--red);color:#fff}
+.btn svg{width:20px;height:20px}
+kbd{font:12px inherit;font-family:inherit;opacity:.7;border:1px solid currentColor;border-radius:4px;padding:0 5px}
+.play{margin:30px 0 10px;width:96px;height:96px;border-radius:50%;padding:0}.play svg{width:40px;height:40px}
+.rate{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:26px}
+.rate button{border:0;border-radius:12px;min-height:64px;cursor:pointer;font:700 16px "Noto Sans KR",sans-serif;color:#fff;display:grid;gap:2px;place-content:center}
+.rate small{font-weight:400;font-size:13px;opacity:.9}
+.r0{background:#d0343a}.r1{background:#c7781a}.r2{background:#2340c9}.r3{background:#1d7a4f}
+.empty{text-align:center;padding:40px 0}
+.big{font:900 clamp(40px,8vw,64px)/1 "Noto Sans KR",sans-serif;color:var(--blue)}
+.panel{background:var(--card);border-radius:14px;padding:20px clamp(16px,3vw,28px);margin-bottom:18px;box-shadow:0 1px 3px rgba(20,30,90,.12)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+label{display:block;font-size:14px;font-weight:500;margin-bottom:12px}label span{display:block;margin-bottom:4px}
+.hint{font-size:13px;color:var(--mute)}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.item .en2{font:20px/1.3 "DM Serif Display",Georgia,serif}.item .acts{display:flex;gap:4px;align-items:start}
+.dots{display:inline-flex;gap:3px;vertical-align:middle}.dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--blue)}
+.gen label{display:flex;gap:10px;align-items:start;font-weight:400;padding:10px 0;border-bottom:1px solid var(--line);margin:0}.gen input{width:20px;height:20px;flex:none;margin-top:4px}
+.stat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.stat div{background:var(--card);border-radius:12px;padding:16px}.stat b{display:block;font-size:30px;font-weight:900;color:var(--blue);line-height:1.1}.stat span{font-size:13px;color:var(--mute)}
+.cols{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;align-items:end;height:140px;margin-top:10px}
+.cols div{display:flex;flex-direction:column;justify-content:end;height:100%;text-align:center;font-size:11px;color:var(--mute)}
+.cols i{display:block;background:var(--blue);border-radius:4px 4px 0 0;min-height:2px;margin-bottom:4px}.cols .z i{background:var(--line)}
+.hb{display:grid;grid-template-columns:7em minmax(0,1fr) 3em;gap:10px;align-items:center;margin:8px 0;font-size:14px}.hb i{display:block;height:14px;border-radius:7px;background:var(--blue)}.hb b{text-align:right}
+.hero{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:end;justify-content:space-between;margin-bottom:20px}.hero .hint{margin:0}
+.h2b{font-size:clamp(22px,3.4vw,30px);line-height:1.2;margin:4px 0 0;text-wrap:balance}
+.todo{display:flex;flex-wrap:wrap;gap:8px}.todo .btn{text-decoration:none}.todo b{color:var(--blue);font-size:18px}
+.prev{margin-top:16px;border-top:1px solid var(--line)}.pv{padding:12px 0;border-bottom:1px solid var(--line)}.pv label{margin-bottom:6px}
+.seg.wide{display:flex}.seg.wide button{flex:1;font-size:15px}
+.qplay{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;margin:26px 0 8px}.qplay .play{margin:0}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:22px}
+.opts button{display:flex;gap:12px;align-items:center;text-align:left;min-height:64px;padding:12px 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:500 16px/1.4 "Noto Sans KR",sans-serif;cursor:pointer}
+.opts button:hover:not(:disabled){border-color:var(--blue)}.opts button:disabled{cursor:default;opacity:.55}
+.opts .k{flex:none;width:28px;height:28px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-size:13px;font-weight:700}
+.opts .right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card));opacity:1!important}.opts .right .k{background:var(--ok);color:#fff}
+.opts .wrongp{border-color:var(--red);background:color-mix(in srgb,var(--red) 12%,var(--card));opacity:1!important}.opts .wrongp .k{background:var(--red);color:#fff}
+details.panel summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;min-height:44px}details.panel summary::-webkit-details-marker{display:none}details.panel summary h2{margin:0}details.panel summary::after{content:'＋';margin-left:auto;color:var(--blue);font-size:20px}details.panel[open] summary::after{content:'－'}details.panel[open] summary{margin-bottom:12px}
+.savebar{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--ink);color:var(--bg);padding:10px max(5vw,16px)}
+.savebar .row{max-width:860px;margin:auto}
+@media(max-width:600px){.opts{grid-template-columns:minmax(0,1fr)}.rate{grid-template-columns:repeat(2,minmax(0,1fr))}.stat{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:minmax(0,1fr)}.cols span{display:none}.card{min-height:280px}}
+</style></head><body>
+<header><div class="top"><h1>오늘의 영어 회화 복습</h1><div class="chips" id="chips"></div></div><nav id="nav"></nav></header>
+<main id="app"></main><div id="save"></div>
+<script id="state" type="application/json">{"savedAt":1795496959508,"set":{"newPerDay":10,"rate":1,"mode":"listen","src":"Speak"},"log":{},"secN":10,"cards":[{"id":"d0","en":"pin down","ko":"(원인·문제를) 정확히 짚어내다","def":"to clearly identify","ex":"The doctor managed to pin down the issue.","note":"문서 원문 manage → managed","tag":"","date":"260622~260630","sec":"260622~260630","ord":1,"box":0,"reps":0,"due":"2026-11-24","added":"2026-11-24"},{"id":"d1","en":"face up to","ko":"(불편한 사실을) 받아들이다, 직면하다","def":"to accept an unpleasant thing","ex":"It’s time to face up to the fact that we’re out of money.","note":"","tag":"","date":"260622~260630","sec":"260622~260630","ord":1,"box":0,"reps":0,"due":"2026-11-24","added":"2026-11-24"},{"id":"d2","en":"make adjustments","ko":"조정하다, 손보다","def":"to change or adapt something","ex":"We’ll need to make adjustments to the schedule.","note":"","tag":"","date":"260622~260630","sec":"260622~260630","ord":1,"box":0,"reps":0,"due":"2026-11-24","added":"2026-11-24"},{"id":"d3","en":"Sometimes, ~ is the hardest part.","ko":"때로는 ~이 가장 힘든 부분이에요.","def":"","ex":"Sometimes saying goodbye is the hardest part.","note":"문서 원문 the hardest time → 보통 the hardest part라고 해요","tag":"","date":"260622~260630","sec":"260622~260630","ord":1,"box":0,"reps":0,"due":"2026-11-24","added":"2026-11-24"},{"id":"d4","en":"pick up where we left off","ko":"하던 데서 다시 이어가다","def":"to resume a friendship or activity","ex":"Let’s pick up where we left off on the project.","note":"","tag":"","date":"260622~260630","sec":"260622~260630","ord":1,"box":0,"reps":0,"due":"2026-11-24","added":"2026-11-24"},{"id":"d5","en":"It’s amazing how most animals can walk right after they’re born.","ko":"대부분의 동물이 태어나자마자 걸을 수 있다니 정말 놀라워요.","def":"","ex":"","note":"It’s amazing how ~ : ~하다니 놀라워요","tag":"","date":"260622~260630","sec":"260622~260630","ord":1,"box":0,"reps":0,"due":"2026-11-24","added":"2026-11-24"},{"id":"d6","en":"be ready to roll","ko":"출발할 준비가 다 되다","def":"fully prepared and ready to start","ex":"Once I get my shoes on, I’ll be ready to roll.","note":"문서 원문 I’ll ready → I’ll be ready","tag":"","date":"260622~260630","sec":"260622~260630","ord":1,"box":0,"reps":0,"due":"2026-11-24","added":"2026-11-24"},{"id":"d7","en":"curl up with","ko":"~을 끼고 웅크려 편히 쉬다","def":"to sit or lie comfortably with something","ex":"On cold nights, I just curl up with a warm blanket.","note":"","tag":"","date":"260622~260630","sec":"260622~260630","ord":1,"box":0,"reps":0,"due":"2026-11-24","added":"2026-11-24"},{"id":"d8","en":"bundle up","ko":"옷을 따뜻하게 껴입다","def":"to dress warmly","ex":"Bundle up. It’s freezing outside.","note":"예문은 새로 넣은 것","tag":"","date":"260622~260630","sec":"260622~260630","ord":1,"box":0,"reps":0,"due":"2026-11-24","added":"2026-11-24"},{"id":"d9","en":"get cozy","ko":"아늑하게 자리 잡다","def":"to make yourself warm and comfortable","ex":"She loves to get cozy in her favorite chair.","note":"","tag":"","date":"260622~260630","sec":"260622~260630","ord":1,"box":0,"reps":0,"due":"2026-11-24","added":"2026-11-24"},{"id":"d10","en":"be more about A than B","ko":"B라기보다는 A가 중요하다","def":"","ex":"Wisdom is more about experience than just knowing the facts.","note":"","tag":"","date":"260622~260630","sec":"260622~260630","ord":1,"box":0,"reps":0,"due":"2026-11-24","added":"2026-11-24"},{"id":"d11","en":"the bottom line","ko":"핵심은, 결론은","def":"the most important thing","ex":"The bottom line is that sales are down this year.","note":"","tag":"","date":"260622~260630","sec":"260622~260630","ord":1,"box":0,"reps":0,"due":"2026-11-24","added":"2026-11-24"},{"id":"d12","en":"take a hit","ko":"타격을 입다","def":"to suffer a loss, setback or damage","ex":"The company took a hit after the product recall.","note":"문서 원문 take → took","tag":"","date":"260622~260630","sec":"260622~260630","ord":1,"box":0,"reps":0,"due":"2026-11-24","added":"2026-11-24"},{"id":"d13","en":"tighten one’s belt","ko":"허리띠를 졸라매다, 지출을 줄이다","def":"to reduce spending; to be more frugal","ex":"After my husband lost his job, we had to tighten our belts.","note":"","tag":"","date":"260622~260630","sec":"260622~260630","ord":1,"box":0,"reps":0,"due":"2026-11-24","added":"2026-11-24"},{"id":"d14","en":"break in","ko":"(새 옷·신발을) 길들이다","def":"to wear or use something until it is comfortable","ex":"My jeans felt stiff until I broke them in.","note":"","tag":"","date":"260706~260710","sec":"260706~260710","ord":2,"box":0,"reps":0,"due":"2026-11-24","added":"2026-11-24"},{"id":"d15","en":"take it step by step","ko":"한 단계씩 차근차근 하다","def":"to progress slowly and carefully","ex":"We’ll take it step by step until we finish the project.","note":"","tag":"","date":"260706~260710","sec":"260706~260710","ord":2,"box":0,"reps":0,"due":"2026-11-24","added":"2026-11-24"},{"id":"d16","en":"work wonders","ko":"놀라운 효과가 있다","def":"to have a very good effect","ex":"A good night’s sleep can work wonders.","note":"","tag":"","date":"260706~260710","sec":"260706~260710","ord":2,"box":0,"reps":0,"due":"2026-11-24","added":"2026-11-24"},{"id":"d17","en":"It’s amazing what ~","ko":"~라는 게 정말 놀라워요","def":"","ex":"It’s amazing what you can accomplish when you don’t give up.","note":"","tag":"","date":"260706~260710","sec":"260706~260710","ord":2,"box":0,"reps":0,"due":"2026-11-24","added":"2026-11-24"},{"id":"d18","en":"stick to a plan","ko":"계획대로 하다","def":"to follow a plan without changing it","ex":"I usually stick to a plan.","note":"","tag":"Speak","date":"2026.11.10(화)","sec":"2026.11.10(화)","ord":3,"box":0,"reps":0,"due":"2026-11-24","added":"2026-11-24"},{"id":"d19","en":"go with the flow","ko":"흐름에 맡기다, 되는 대로 하다","def":"to relax and accept what happens","ex":"I usually go with the flow.","note":"","tag":"Speak","date":"2026.11.10(화)","sec":"2026.11.10(화)","ord":3,"box":0,"reps":0,"due":"2026-11-24","added":"2026-11-24"},{"id":"d20","en":"I think we can plan the trip beforehand and then change our pace during the trip.","ko":"여행은 미리 계획하고, 여행 중에는 속도를 조절하면 될 것 같아요.","def":"","ex":"","note":"문서 원문 on the trip you can change our pace를 다듬음","tag":"Speak","date":"2026.11.10(화)","sec":"2026.11.10(화)","ord":3,"box":0,"reps":0,"due":"2026-11-24","added":"2026-11-24"},{"id":"d21","en":"scale back on","ko":"~을 줄이다, 축소하다","def":"to reduce the size or amount of something","ex":"The company decided to scale back on business travel and rely more on video calls.","note":"문서 원문 decide → decided","tag":"Power English","date":"2026.11.10(화)","sec":"2026.11.10(화)","ord":3,"box":0,"reps":0,"due":"2026-11-24","added":"2026-11-24"},{"id":"d22","en":"strike up a conversation","ko":"(처음 보는 사람과) 대화를 시작하다","def":"to start a conversation","ex":"It’s hard to strike up a conversation with strangers sometimes.","note":"","tag":"Power English","date":"2026.11.10(화)","sec":"2026.11.10(화)","ord":3,"box":0,"reps":0,"due":"2026-11-24","added":"2026-11-24"},{"id":"d23","en":"do wonders for","ko":"~에 큰 효과가 있다","def":"to have a very good effect on","ex":"A short walk every morning really does wonders for my mood.","note":"문서 원문 do wonder → do wonders","tag":"Power English","date":"2026.11.10(화)","sec":"2026.11.10(화)","ord":3,"box":0,"reps":0,"due":"2026-11-24","added":"2026-11-24"},{"id":"d24","en":"I prefer solo trips because they’re flexible, and I don’t need to think about what others want.","ko":"혼자 하는 여행이 유연하고 다른 사람이 원하는 걸 신경 쓰지 않아도 돼서 더 좋아요.","def":"","ex":"","note":"","tag":"Speak","date":"2026. 11. 12.(목)","sec":"2026.11.12.(목)","ord":4,"box":0,"reps":0,"due":"2026-11-24","added":"2026-11-24"},{"id":"d25","en":"a tough call","ko":"어려운 결정","def":"a difficult decision","ex":"Choosing between the mountain and the beach for our vacation was a tough call.","note":"","tag":"Power English","date":"2026. 11. 12.(목)","sec":"2026.11.12.(목)","ord":4,"box":0,"reps":0,"due":"2026-11-24","added":"2026-11-24"},{"id":"d26","en":"be torn between","ko":"~ 사이에서 갈등하다","def":"unable to choose between two options","ex":"She was torn between the carrot cake and the cheesecake for dessert.","note":"","tag":"Power English","date":"2026. 11. 12.(목)","sec":"2026.11.12.(목)","ord":4,"box":0,"reps":0,"due":"2026-11-24","added":"2026-11-24"},{"id":"d27","en":"go back and forth","ko":"이랬다저랬다 고민하다","def":"to keep changing your mind","ex":"I keep going back and forth between a scarf and a bag.","note":"","tag":"Power English","date":"2026. 11. 12.(목)","sec":"2026.11.12.(목)","ord":4,"box":0,"reps":0,"due":"2026-11-24","added":"2026-11-24"},{"id":"d28","en":"scatterbrained","ko":"정신이 산만한, 깜빡깜빡하는","def":"unable to focus or remember things","ex":"If you struggle with feeling scatterbrained, you can try having a digital detox today.","note":"","tag":"Speak","date":"2026. 11. 16.(월)","sec":"2026.11.16.(월)","ord":5,"box":0,"reps":0,"due":"2026-11-24","added":"2026-11-24"},{"id":"d29","en":"I’ve never heard of that band before.","ko":"그 밴드는 처음 들어 봐요.","def":"","ex":"","note":"","tag":"Speak","date":"2026. 11. 16.(월)","sec":"2026.11.16.(월)","ord":5,"box":0,"reps":0,"due":"2026-11-24","added":"2026-11-24"},{"id":"d30","en":"No way! You spent that much time on the computer?","ko":"말도 안 돼! 컴퓨터를 그렇게 오래 했다고?","def":"","ex":"","note":"문서 원문 so much time → 놀람을 나타낼 때는 that much","tag":"Speak","date":"2026. 11. 16.(월)","sec":"2026.11.16.(월)","ord":5,"box":0,"reps":0,"due":"2026-11-24","added":"2026-11-24"},{"id":"d31","en":"have trouble with","ko":"~하는 데 애를 먹다","def":"to find something difficult","ex":"They have trouble with parking downtown.","note":"","tag":"Speak","date":"2026. 11. 16.(월)","sec":"2026.11.16.(월)","ord":5,"box":0,"reps":0,"due":"2026-11-24","added":"2026-11-24"},{"id":"d32","en":"That pretty much makes sense given the data.","ko":"데이터를 보면 그게 거의 맞는 말이에요.","def":"","ex":"","note":"given ~ : ~을 고려하면","tag":"Speak","date":"2026. 11. 16.(월)","sec":"2026.11.16.(월)","ord":5,"box":0,"reps":0,"due":"2026-11-24","added":"2026-11-24"},{"id":"d33","en":"in a pinch","ko":"급할 때, 아쉬운 대로","def":"in a difficult situation when you need something","ex":"When you’re in a pinch, just use a little flour mixed with cold water.","note":"","tag":"Power English","date":"2026. 11. 16.(월)","sec":"2026.11.16.(월)","ord":5,"box":0,"reps":0,"due":"2026-11-24","added":"2026-11-24"},{"id":"d34","en":"the finishing touch","ko":"마무리 손질, 화룡점정","def":"the final addition that completes something","ex":"The handwritten calligraphy on the address was the finishing touch.","note":"","tag":"Power English","date":"2026. 11. 16.(월)","sec":"2026.11.16.(월)","ord":5,"box":0,"reps":0,"due":"2026-11-24","added":"2026-11-24"},{"id":"d35","en":"come together","ko":"(잘) 완성되다, 모양을 갖추다","def":"to develop successfully","ex":"The quilt came together after she sewed the final row of squares.","note":"","tag":"Power English","date":"2026. 11. 16.(월)","sec":"2026.11.16.(월)","ord":5,"box":0,"reps":0,"due":"2026-11-24","added":"2026-11-24"},{"id":"d36","en":"imposter syndrome","ko":"가면 증후군 (자기 능력을 의심하는 마음)","def":"the feeling that you are not as capable as others think","ex":"If you feel like an imposter, you can ask for feedback.","note":"","tag":"","date":"2026. 11. 18.(수)","sec":"2026.11.18.(수)","ord":6,"box":0,"reps":0,"due":"2026-11-24","added":"2026-11-24"},{"id":"d37","en":"fake it until you make it","ko":"될 때까지 된 척하다","def":"to act confident until you really become confident","ex":"If you feel like an imposter, you can fake it until you make it.","note":"","tag":"","date":"2026. 11. 18.(수)","sec":"2026.11.18.(수)","ord":6,"box":0,"reps":0,"due":"2026-11-24","added":"2026-11-24"},{"id":"d38","en":"set reminders","ko":"알림을 맞춰 두다","def":"","ex":"He set reminders to finish his homework on time.","note":"","tag":"","date":"2026.11.19.(목)","sec":"2026.11.19.(목)","ord":7,"box":0,"reps":0,"due":"2026-11-24","added":"2026-11-24"},{"id":"d39","en":"take a deep breath","ko":"심호흡하다","def":"","ex":"Before the speech, she took a deep breath.","note":"Take a deep breath and count to five.","tag":"","date":"2026.11.19.(목)","sec":"2026.11.19.(목)","ord":7,"box":0,"reps":0,"due":"2026-11-24","added":"2026-11-24"},{"id":"d40","en":"be too hard on yourself","ko":"자신을 너무 몰아세우다","def":"to criticize yourself too much","ex":"Don’t be too hard on yourself; everyone gets off track sometimes.","note":"","tag":"","date":"2026.11.19.(목)","sec":"2026.11.19.(목)","ord":7,"box":0,"reps":0,"due":"2026-11-24","added":"2026-11-24"},{"id":"d41","en":"get off track","ko":"(계획·목표에서) 벗어나다","def":"to stop following a plan","ex":"Everyone gets off track sometimes.","note":"","tag":"","date":"2026.11.19.(목)","sec":"2026.11.19.(목)","ord":7,"box":0,"reps":0,"due":"2026-11-24","added":"2026-11-24"},{"id":"d42","en":"from my POV","ko":"내 관점에서는","def":"POV = point of view","ex":"From my POV, we need to rethink the budget.","note":"","tag":"","date":"2026. 11. 20.(금)","sec":"2026.11.20.(금)","ord":8,"box":0,"reps":0,"due":"2026-11-24","added":"2026-11-24"},{"id":"d43","en":"I see your point, but I’m not convinced.","ko":"무슨 말인지는 알겠지만, 납득은 안 돼요.","def":"","ex":"","note":"정중하게 반대할 때","tag":"","date":"2026. 11. 20.(금)","sec":"2026.11.20.(금)","ord":8,"box":0,"reps":0,"due":"2026-11-24","added":"2026-11-24"},{"id":"cmwu8cl6zwc6j","en":"Your doc is so organized! But the message was a bit unclear","ko":"문서는 체계적이지만 메시지가 좀 애매모호하다","def":"","ex":"","note":"","tag":"Speak","date":"2026.11.24.(화)","sec":"manual","ord":9,"box":0,"reps":0,"due":"2026-11-24","added":"2026-11-24"},{"id":"cmwu8ei9s9bwv","en":"dI loved the content of your presentation. But your delivery could be impreved. Definitely on the right track, though!","ko":"발표 내용은 너무 좋다. 다만 너의 전달력은 향상이 필요해, 하지만 좋은 방향이야!","def":"","ex":"","note":"","tag":"Speak","date":"2026.11.24.(화)","sec":"manual","ord":10,"box":0,"reps":0,"due":"2026-11-24","added":"2026-11-24"}]}</script>
+<script>
+{
+const SCRIPT=document.currentScript.textContent,STYLE=document.getElementById('css').textContent;
+let S=JSON.parse(document.getElementById('state').textContent);
+const LS='eng-review-v1',IV=[0,1,2,4,7,14,30,60,120],TABS={today:'표현 입력',review:'복습',list:'표현 목록',stats:'기록·설정'};
+const $=s=>document.querySelector(s),app=$('#app');
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>new Date().toLocaleDateString('sv-SE');
+const addDays=(d,n)=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return x.toLocaleDateString('sv-SE')};
+const uid=()=>'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const ICON={spk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg>',
+ mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>'};
+let cap={artifact:null,tts:null,dict:null,sample:null},dirty=false,saving=false,listening=false;
+let tab='today',ses=null,qstr='',qtag='',editId=null,delId=null,gens=[],genMsg='',addMsg='',fillMsg='';
+const EMB=S.savedAt||0;
+try{const d=JSON.parse(localStorage.getItem(LS)||'null');if(d&&d.S&&d.origin===EMB){S=d.S;dirty=!!d.dirty}}catch(e){}
+S.set=Object.assign({newPerDay:10,rate:1,mode:'speak',src:'Speak'},S.set);delete S.set.docId;S.log=S.log||{};delete S.synced;delete S.lastSync;
+const byId=id=>S.cards.find(c=>c.id===id);
+const lgToday=()=>S.log[today()]||(S.log[today()]={n:0,nw:0});
+
+function docHTML(){
+  const json=JSON.stringify(S).replace(/</g,'\\u003c');
+  return '<!DOCTYPE html>\n<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>영어 회화 복습</title>'+
+  '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">'+
+  '<style id="css">'+STYLE+'</style></head><body>\n<header><div class="top"><h1>오늘의 영어 회화 복습</h1><div class="chips" id="chips"></div></div><nav id="nav"></nav></header>\n<main id="app"></main><div id="save"></div>\n'+
+  '<script id="state" type="application/json">'+json+'<\/script>\n<script>'+SCRIPT+'<\/script></body></html>';
+}
+function touch(){dirty=true;try{localStorage.setItem(LS,JSON.stringify({origin:EMB,dirty:true,S}))}catch(e){}renderHead()}
+async function save(){
+  if(saving)return;S.savedAt=Date.now();
+  if(cap.artifact){saving=true;renderHead();
+    try{await cap.artifact.publish(docHTML());try{localStorage.removeItem(LS)}catch(e){}return}
+    catch(e){saving=false;if(e&&e.code==='conflict')return;cap.artifact=null}}
+  try{localStorage.setItem(LS,JSON.stringify({origin:EMB,dirty:false,S}))}catch(e){}
+  dirty=false;renderHead();
+}
+function queue(extra){
+  const t=today(),lg=S.log[t]||{nw:0};
+  const due=S.cards.filter(c=>c.reps>0&&c.due<=t).sort((a,b)=>a.due<b.due?-1:1);
+  const lim=extra?extra:Math.max(0,S.set.newPerDay-(lg.nw||0));
+  const fresh=S.cards.map((c,i)=>[c,i]).filter(([c])=>!c.reps).sort((a,b)=>((b[0].ord||0)-(a[0].ord||0))||(a[1]-b[1])).map(x=>x[0]);
+  return [...(extra?[]:due),...fresh.slice(0,lim)].map(c=>c.id);
+}
+function newSes(q){ses={q,i:0,shown:false,attempt:'',fb:'',done:0,seen:new Set()}}
+function next(c,r){let b=c.box||0;if(r===2)b=Math.min(b+1,8);if(r===3)b=Math.min(b+2,8);if(r===1)b=Math.max(b,1);
+  return{box:r?b:0,days:r===0?0:r===1?Math.max(1,Math.round(IV[b]/2)):Math.max(1,IV[b])}}
+const cur=()=>ses&&byId(ses.q[ses.i]);
+function rate(r){
+  const c=cur();if(!c)return;const t=today(),lg=lgToday(),n=next(c,r);
+  if(!c.reps&&!ses.seen.has(c.id))lg.nw=(lg.nw||0)+1;
+  ses.seen.add(c.id);c.box=n.box;c.due=addDays(t,n.days);c.reps=(c.reps||0)+1;c.last=t;lg.n=(lg.n||0)+1;ses.done++;
+  if(r===0){c.lapses=(c.lapses||0)+1;ses.q.push(c.id)}
+  Object.assign(ses,{i:ses.i+1,shown:false,attempt:'',fb:''});
+  touch();renderMain();
+  if(ses.i>=ses.q.length&&cap.artifact)setTimeout(save,1500);
+}
+function reveal(){if(!ses||ses.shown)return;const a=$('#att');if(a)ses.attempt=a.value;ses.shown=true;if(listening&&cap.dict)cap.dict.stop().catch(()=>{});renderMain()}
+async function speak(text,r){r=r||S.set.rate;
+  if(cap.tts){try{await cap.tts.speak(text,{language:'en',rate:r})}catch(e){if(e&&e.code==='not_granted'){cap.tts=null;speakWeb(text,r)}}return}
+  speakWeb(text,r);
+}
+function speakWeb(text,r){try{const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=r||S.set.rate;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+const canSpeak=()=>!!cap.tts||('speechSynthesis' in window);
+function mic(){const d=cap.dict;if(!d)return;if(listening){d.stop().catch(()=>{});return}
+  d.start().catch(e=>{if(e&&e.code==='not_granted'){cap.dict=null;renderMain()}})}
+async function feedback(){
+  const c=cur();if(!cap.sample||!c||!ses.attempt.trim())return;ses.fb='첨삭 중…';renderMain();
+  try{const r=await cap.sample(`You are a warm English conversation coach for a Korean adult learner.\nKorean meaning: ${c.ko}\nModel answer: ${c.en}${c.ex?'\nExample sentence: '+c.ex:''}\nLearner's attempt: ${ses.attempt}\nReply in Korean, at most 4 short lines, no preamble:\n1) 뜻이 통하는지와 자연스러움 한 줄 평가\n2) 문법·어휘 교정(있을 때만, 고친 영어 문장 포함)\n3) 원어민이 쓰는 다른 표현 1개(영어)`,
+    {modelTier:'quick',onText:({text})=>{ses.fb=text;const f=$('#fb');if(f)f.textContent=text}});ses.fb=r.text}
+  catch(e){if(e&&e.code==='not_granted')cap.sample=null;ses.fb='지금은 첨삭을 받을 수 없어요. 잠시 후 다시 시도해 주세요.'}
+  renderMain();
+}
+async function generate(){
+  if(!cap.sample)return;const topic=$('#gt').value.trim()||'일상 대화',lv=$('#gl').value;genMsg='표현을 만드는 중…';gens=[];renderMain();
+  try{let v=await cap.sample.json(`Create 6 natural, frequently used spoken English expressions for a Korean adult learner.\nSituation/topic: ${topic}\nLevel: ${lv}\nDo not repeat any of these: ${S.cards.slice(-60).map(c=>c.en).join(' / ')}\nReturn only a JSON array of objects with keys "en" (the English sentence), "ko" (natural Korean meaning) and "note" (one short Korean usage tip).`,{modelTier:'quick'});
+    if(!Array.isArray(v))v=Object.values(v||{}).find(Array.isArray)||[];
+    gens=v.filter(x=>x&&typeof x.en==='string'&&typeof x.ko==='string').slice(0,8).map(x=>({en:x.en,ko:x.ko,note:String(x.note||''),tag:topic}));genMsg=gens.length?'':'만들지 못했어요. 주제를 바꿔 다시 시도해 보세요.'}
+  catch(e){if(e&&e.code==='not_granted')cap.sample=null;genMsg='지금은 생성할 수 없어요. 잠시 후 다시 시도해 주세요.'}
+  renderMain();
+}
+function addCards(list){const t=today();let n=0;S.secN=(S.secN||0)+1;const tag=S.set.src==='기타'?'':S.set.src;
+  for(const x of list){const en=String(x.en||'').trim(),ko=String(x.ko||'').trim();if(!en||!ko||S.cards.some(c=>norm(c.en)===norm(en)))continue;
+    S.cards.push({id:uid(),en,ko,def:String(x.def||'').trim(),ex:String(x.ex||'').trim(),note:String(x.note||'').trim(),tag:x.tag!=null?String(x.tag).trim():tag,date:todayLabel(),sec:'manual',ord:S.secN,box:0,reps:0,due:t,added:t});n++}
+  if(n){touch();if(ses&&ses.i>=ses.q.length&&!ses.done)ses=null}return n}
+const act=d=>{const l=S.log[d];return l?(l.n||0)+(l.q||0):0};
+function streak(){let n=0,d=today();if(!act(d))d=addDays(d,-1);while(act(d)){n++;d=addDays(d,-1)}return n}
+const tags=()=>[...new Set(S.cards.map(c=>c.tag).filter(Boolean))];
+const norm=s=>String(s||'').toLowerCase().replace(/[’']/g,"'").replace(/[^a-z0-9' ]/g,' ').replace(/\s+/g,' ').trim();
+function clean(t){return String(t).replace(/<!--[\s\S]*?-->/g,'').replace(/\\([<>~\-.*_#\[\]()!+=])/g,'$1').replace(/ /g,' ')}
+const notesPrompt=(pend,have)=>`You turn a Korean adult learner's English study notes into review flashcards. The notes come from the Speak app and the EBS radio show "Power English". They are informal and may contain typos.
+For each numbered section below, extract every expression or sentence the learner recorded:
+- Phrase entries (an expression with a definition and/or an example): "en" = the expression in natural base form (e.g. "take a hit", "be torn between"); "def" = short English definition (from the notes with typos fixed, or write one if missing); "ex" = the example sentence with grammar fixed ("" if none); "ko" = natural Korean meaning of the expression.
+- Standalone sentences: "en" = the sentence with grammar fixed; "ko" = natural Korean translation; "def" = ""; "ex" = "".
+- When a sentence has a bolded or clearly targeted expression, make a phrase card for that expression and use the sentence as "ex".
+- "src" = "Speak" for items under a speak heading, "Power English" under a power english heading, otherwise "".
+- "fix" = a short Korean note when you corrected the learner's wording, otherwise "".
+- "sec" = the section number.
+Do not create cards that duplicate these existing ones: ${have.join(' / ')||'(none)'}
+Return only a JSON array of objects with keys sec, en, ko, def, ex, src, fix.
+
+${pend.map((s,i)=>`[${i+1}] ${s.label}\n${s.text}`).join('\n\n')}`;
+function renderHead(){
+  const left=ses&&ses.i<ses.q.length?ses.q.length-ses.i:queue().length;
+  $('#chips').innerHTML=`<span class="chip"><b>${left}</b>오늘 남은 카드</span><span class="chip"><b>${streak()}</b>일 연속</span><span class="chip"><b>${S.cards.length}</b>표현</span>`;
+  $('#nav').innerHTML=Object.entries(TABS).map(([k,v])=>`<a href="#${k}"${k===tab?' aria-current="page"':''}>${v}</a>`).join('');
+  $('#save').innerHTML=dirty&&cap.artifact?`<div class="savebar"><div class="row"><span>${saving?'저장 중… 잠시 후 새로고침됩니다':'저장하지 않은 진행분이 있어요 (이 브라우저에 임시 보관 중)'}</span>${saving?'':'<button class="btn pri" data-a="save">지금 저장</button>'}</div></div>`:'';
+}
+function vCards(){
+  const c=cur(),m=S.set.mode;
+  const seg=`<div class="seg" role="group" aria-label="복습 방식"><button data-a="mode" data-v="speak" aria-pressed="${m==='speak'}">말하기 · 한→영</button><button data-a="mode" data-v="listen" aria-pressed="${m==='listen'}">듣기 · 영→한</button></div>`;
+  if(!c){
+    const lg=S.log[today()]||{n:0},left=S.cards.filter(x=>!x.reps).length;
+    return `<div class="row">${seg}</div><div class="empty"><div class="big">${lg.n||0}</div><h2 style="margin-top:12px">${lg.n?'오늘 복습을 마쳤어요':'오늘 복습할 카드가 없어요'}</h2>
+    <p class="hint">${ses&&ses.done&&cap.artifact?'기록을 저장하는 중이에요.':'연속 '+streak()+'일째 학습 중 · 다음 복습 카드는 날짜가 되면 자동으로 나타나요.'}</p>
+    <div class="row" style="justify-content:center;margin-top:18px">${left?`<button class="btn pri" data-a="more">새 표현 5개 더 학습 (남은 ${left}개)</button>`:''}<a class="btn" href="#today">표현 추가하기</a></div></div>`;
+  }
+  const front=m==='speak'?`<p class="ko">${esc(c.ko||c.def)}</p>${c.def&&c.ko?`<p class="hint">힌트: ${esc(c.def)}</p>`:''}`:`<button class="btn play" data-a="${c.ex?'sayex':'say'}" aria-label="영어 문장 듣기">${ICON.spk}</button><p class="hint">듣고 뜻을 떠올려 보세요${canSpeak()?'':' (이 화면에서는 음성이 지원되지 않아 바로 정답을 확인하세요)'}</p>`;
+  const tryBox=!ses.shown?`${m==='speak'?`<div class="try"><textarea id="att" placeholder="영어로 말하거나 적어 보세요 (선택)">${esc(ses.attempt)}</textarea>${cap.dict?`<button class="btn icon${listening?' on':''}" id="mic" data-a="mic" aria-label="말해서 입력">${ICON.mic}</button>`:''}</div>`:''}
+    <button class="btn pri" data-a="reveal" style="margin-top:${m==='speak'?0:16}px">정답 보기 <kbd>Space</kbd></button>`:'';
+  const back=ses.shown?`${m==='listen'?`<p class="ko" style="margin-top:20px">${esc(c.ko)}</p>`:''}<p class="en">${esc(c.en)}</p>${m==='listen'&&c.def?`<p class="note">${esc(c.def)}</p>`:''}
+    ${canSpeak()?`<button class="btn ghost" data-a="say">${ICON.spk} 발음 듣기 <kbd>P</kbd></button>`:''}
+    ${c.ex?`<p class="ex">${esc(c.ex)}${canSpeak()?` <button class="btn ghost" data-a="sayex" aria-label="예문 듣기">${ICON.spk}</button>`:''}</p>`:''}
+    ${c.note?`<p class="note">${esc(c.note)}</p>`:''}
+    ${ses.attempt.trim()?`<div class="mine">내 답: ${esc(ses.attempt)}${cap.sample&&!ses.fb?` <button class="btn ghost" data-a="fb">AI 첨삭 받기</button>`:''}</div>`:''}
+    ${ses.fb?`<div class="fb" id="fb">${esc(ses.fb)}</div>`:''}`:'';
+  const rates=ses.shown?`<div class="rate">${['다시','어려움','알맞음','쉬움'].map((l,r)=>{const n=next(c,r);return`<button class="r${r}" data-a="rate" data-v="${r}">${l}<small>${n.days?n.days+'일 후':'오늘 다시'} · ${r+1}</small></button>`}).join('')}</div>`:'';
+  return `<div class="row">${seg}<span class="prog">${ses.i+1} / ${ses.q.length}</span></div><div class="pbar"><i style="width:${ses.i/ses.q.length*100}%"></i></div>
+  <div class="deck"><article class="card"><div class="meta"><span>${c.tag?`<span class="tag">${esc(c.tag)}</span> `:''}${c.date?esc(c.date):''}</span><span>${c.reps?'복습 '+c.reps+'회째':'새 표현'}</span></div>${front}${tryBox}${back}</article></div>${rates}`;
+}
+function rowsHTML(){
+  const q=qstr.toLowerCase(),list=S.cards.filter(c=>(!qtag||c.tag===qtag)&&(!q||(c.en+' '+c.ko+' '+(c.note||'')+' '+(c.ex||'')+' '+(c.def||'')+' '+(c.date||'')).toLowerCase().includes(q)));
+  if(!list.length)return '<p class="hint" style="padding:20px 0">찾는 표현이 없어요.</p>';
+  return list.slice().reverse().map(c=>c.id===editId?`<form class="item" data-edit="${c.id}" style="display:block"><div class="grid2"><label><span>영어</span><input name="en" value="${esc(c.en)}" required></label><label><span>한국어</span><input name="ko" value="${esc(c.ko)}" required></label><label><span>예문</span><input name="ex" value="${esc(c.ex)}"></label><label><span>메모</span><input name="note" value="${esc(c.note)}"></label><label><span>분류</span><input name="tag" value="${esc(c.tag)}" list="tl2"></label></div><div class="row"><span></span><span><button type="button" class="btn ghost" data-a="cancel">취소</button> <button class="btn pri">저장</button></span></div></form>`
+   :`<div class="item"><div><div class="en2">${esc(c.en)}</div><div>${esc(c.ko)}</div>${c.ex?`<div class="ex2">${esc(c.ex)}</div>`:''}<div class="hint">${c.tag?esc(c.tag)+' · ':''}${c.date?esc(c.date)+' · ':''}<span class="dots" title="기억 단계">${[1,2,3,4,5].map(i=>`<i class="${(c.box||0)>=i*1.6?'on':''}"></i>`).join('')}</span> · ${c.reps?'다음 복습 '+esc(c.due):'아직 학습 전'}</div>${c.note?`<div class="hint">${esc(c.note)}</div>`:''}</div>
+   <div class="acts">${canSpeak()?`<button class="btn icon ghost" data-a="sayid" data-v="${c.id}" aria-label="발음 듣기">${ICON.spk}</button>`:''}<button class="btn ghost" data-a="edit" data-v="${c.id}">편집</button><button class="btn ghost" data-a="del" data-v="${c.id}" style="color:var(--red)">${delId===c.id?'정말 삭제':'삭제'}</button></div></div>`).join('');
+}
+function vList(){
+  return `<div class="row" style="margin-bottom:8px"><input id="q" type="search" placeholder="영어·한국어·메모 검색" value="${esc(qstr)}" style="flex:1 1 240px"><select id="qt" style="width:auto;flex:none"><option value="">전체 분류</option>${tags().map(t=>`<option${t===qtag?' selected':''}>${esc(t)}</option>`).join('')}</select></div>
+  <datalist id="tl2">${tags().map(t=>`<option value="${esc(t)}">`).join('')}</datalist>
+  <div id="rows">${rowsHTML()}</div>`;
+}
+function vStats(){
+  const t=today(),days=[...Array(14)].map((_,i)=>addDays(t,i-13)),mx=Math.max(1,...days.map(d=>act(d)));
+  const g=[['새 표현',c=>!c.reps],['익히는 중',c=>c.reps&&c.box<3],['익숙함',c=>c.reps&&c.box>=3&&c.box<5],['장기 기억',c=>c.reps&&c.box>=5]];
+  const tot=Math.max(1,S.cards.length),total=Object.values(S.log).reduce((a,b)=>a+(b.n||0),0);
+  return `<div class="stat"><div><b>${streak()}일</b><span>연속 학습</span></div><div><b>${act(t)}</b><span>오늘 학습</span></div><div><b>${S.cards.filter(g[3][1]).length}</b><span>장기 기억 표현</span></div><div><b>${total}</b><span>누적 복습</span></div></div>
+  <section class="panel" style="margin-top:18px"><h2>최근 14일 학습 수 (복습 + 퀴즈)</h2><div class="cols">${days.map(d=>{const n=act(d);return`<div class="${n?'':'z'}" title="${d}: ${n}장"><b style="font-weight:500">${n||''}</b><i style="height:${n/mx*100}%"></i><span>${+d.slice(8)}</span></div>`}).join('')}</div></section>
+  <section class="panel"><h2>기억 단계</h2>${g.map(([l,f])=>{const n=S.cards.filter(f).length;return`<div class="hb"><span>${l}</span><span><i style="width:${n/tot*100}%"></i></span><b>${n}</b></div>`}).join('')}</section>
+  <section class="panel"><h2>설정</h2><div class="grid2"><label><span>하루 새 표현 수</span><input id="snew" type="number" min="0" max="50" value="${S.set.newPerDay}"></label><label><span>발음 속도</span><select id="srate">${[[0.8,'천천히'],[1,'보통'],[1.2,'빠르게']].map(([v,l])=>`<option value="${v}"${+S.set.rate===v?' selected':''}>${l}</option>`).join('')}</select></label></div>
+  <p class="hint">${cap.artifact?'복습을 마치면 기록이 자동 저장되어 다른 기기에서도 이어서 볼 수 있어요.':'이 화면에서는 기록이 이 브라우저에만 저장돼요. 아래 백업 복사로 보관해 두세요.'}</p></section>
+  <section class="panel"><h2>백업</h2><div class="row"><span class="hint" id="bmsg">표현과 기록 전체를 텍스트로 복사합니다.</span><button class="btn" data-a="copy">백업 복사</button></div>
+  <textarea id="imp" rows="3" placeholder="복사해 둔 백업을 붙여 넣으세요" style="margin-top:12px"></textarea><div class="row" style="margin-top:10px"><span></span><button class="btn" data-a="imp">백업 불러오기</button></div></section>`;
+}
+const meaning=c=>c.ko||c.def||'';
+const WD='일월화수목금토';
+const todayLabel=()=>{const d=new Date();return `${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}.(${WD[d.getDay()]})`};
+function cardDate(c){const s=String(c.date||'');let m=s.match(/(20\d\d)\s*\.\s*(\d{1,2})\s*\.\s*(\d{1,2})/);
+  if(m)return `${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;
+  m=s.match(/(\d{2})(\d{2})(\d{2})\s*$/);if(m)return `20${m[1]}-${m[2]}-${m[3]}`;return c.added||''}
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let rv='cards',quiz=null,qDays=7,tin='',tprev=[],tmsg='',tbusy=false;
+function parseNotes(t){
+  const out=[];let src='';
+  for(const raw of clean(t).split('\n')){
+    let l=raw.trim().replace(/^(\d+\.|[-*•])\s+/,'').trim();if(!l||/^<.*>$/.test(l))continue;
+    const low=l.toLowerCase().replace(/[^a-z]/g,'');
+    if(low==='speak'){src='Speak';continue}if(low==='powerenglish'){src='Power English';continue}
+    let ko='';const bar=l.indexOf('|');if(bar>0){ko=l.slice(bar+1).trim();l=l.slice(0,bar).trim()}
+    const prev=out[out.length-1],plain=s=>s.replace(/\*\*/g,'').replace(/\s+/g,' ').trim();
+    const exm=l.match(/^ex\)\s*(.+)$/i);
+    if(exm){if(prev&&!prev.ex){prev.ex=plain(exm[1]);if(ko&&!prev.ko)prev.ko=ko}else out.push({en:plain(exm[1]),ko,def:'',ex:'',src});continue}
+    const kv=l.match(/^(.{2,60}?)\s*(?:\s:\s|:\s|\s=\s|=|;\s)\s*(.+)$/);
+    if(kv&&kv[1].split(/\s+/).length<=7){
+      let en=plain(kv[1]),def='',ex='',rest=plain(kv[2]);const pm=en.match(/^(.*?)\s*\(([^)]*)\)\s*$/);if(pm){en=pm[1];def=pm[2]}
+      const words=rest.split(/\s+/).length,key=norm(en).split(' ').find(w=>w.length>3)||norm(en);
+      if(words>=6&&norm(rest).includes(key.slice(0,5)))ex=rest;else def=def?def+'; '+rest:rest;
+      out.push({en:en.replace(/[,.]$/,''),ko,def,ex,src});continue}
+    const bold=l.match(/\*\*(.+?)\*\*/);
+    if(bold){out.push({en:bold[1].replace(/[\s,.;:!?]+$/,'').trim(),ko,def:'',ex:plain(l),src});continue}
+    if(prev&&!prev.ex&&prev.en.split(' ').length<=6){const key=norm(prev.en).split(' ').find(w=>w.length>3);if(key&&norm(l).includes(key.slice(0,5))){prev.ex=plain(l);continue}}
+    out.push({en:plain(l),ko,def:'',ex:'',src});
+  }
+  return out.filter(x=>x.en);
+}
+async function todayAI(){
+  if(!cap.sample||!tin.trim()||tbusy)return;tbusy=true;tmsg='AI가 뜻과 예문을 채우는 중…';renderMain();
+  try{const v=await cap.sample.json(notesPrompt([{label:todayLabel(),text:clean(tin)}],S.cards.slice(-80).map(c=>c.en)),{modelTier:'default'});
+    const arr=(Array.isArray(v)?v:Object.values(v||{}).find(Array.isArray)||[]).filter(x=>x&&typeof x.en==='string');
+    tprev=arr.map(x=>({en:x.en.trim(),ko:String(x.ko||'').trim(),def:String(x.def||'').trim(),ex:String(x.ex||'').trim(),src:String(x.src||'').trim(),note:String(x.fix||'').trim()}));
+    tmsg=tprev.length?'확인하고 고칠 곳이 있으면 고친 뒤 추가하세요.':'표현을 찾지 못했어요.'}
+  catch(e){if(e&&e.code==='not_granted')cap.sample=null;tprev=parseNotes(tin);tmsg='AI를 쓸 수 없어 기본 정리만 했어요. 뜻을 직접 채워 주세요.'}
+  tbusy=false;renderMain();
+}
+function todayAdd(){
+  const t=today(),seen=new Set(S.cards.map(c=>norm(c.en)));let n=0;S.secN=(S.secN||0)+1;
+  for(const p of tprev){const en=p.en.trim(),k=norm(en);if(!k||seen.has(k)||!(p.ko||p.def))continue;seen.add(k);
+    S.cards.push({id:uid(),en,ko:(p.ko||'').trim(),def:p.def||'',ex:p.ex||'',note:p.note||'',tag:p.src||(S.set.src==='기타'?'':S.set.src),date:todayLabel(),sec:'manual',ord:S.secN,box:0,reps:0,due:t,added:t});n++}
+  const left=tprev.filter(p=>!(p.ko||p.def)&&!S.cards.some(c=>norm(c.en)===norm(p.en))),skip=tprev.length-n;tprev=left;if(!left.length)tin='';tmsg=n?`${n}개를 추가했어요. 오늘 복습 카드 맨 앞에 나와요.`+(skip?` (중복이거나 뜻이 비어 있는 ${skip}개는 빼고 남겨 뒀어요)`:''):'추가할 새 표현이 없어요. 이미 있거나 뜻이 비어 있어요.';
+  if(n){touch();if(ses&&ses.i>=ses.q.length&&!ses.done)ses=null}renderMain();
+}
+function vToday(){
+  const t=today(),d=new Date(),dueN=queue().length,wk=qPool(7).length,mine=S.cards.filter(c=>cardDate(c)===t).reverse(),src=S.set.src;
+  return `<section class="hero"><div><p class="hint">${d.getMonth()+1}월 ${d.getDate()}일 ${WD[d.getDay()]}요일</p><h2 class="h2b">오늘 배운 표현을 추가하세요</h2></div>
+  <div class="todo"><a class="btn" href="#review" data-go="cards">오늘의 복습 카드 <b>${dueN}</b></a><a class="btn" href="#review" data-go="quiz">이번 주 듣기 퀴즈 <b>${wk}</b></a></div></section>
+  <section class="panel"><div class="row" style="margin-bottom:14px"><h2 style="margin:0">표현 추가</h2><div class="seg" role="group" aria-label="출처">${['Speak','Power English','기타'].map(s=>`<button type="button" data-a="src" data-v="${s}" aria-pressed="${src===s}">${s}</button>`).join('')}</div></div>
+  <form id="f1"><div class="grid2"><label><span>영어 표현 또는 문장</span><input id="a_en" required autocomplete="off" placeholder="예: be torn between"></label>
+  <label><span>한국어 뜻</span><input id="a_ko" autocomplete="off" placeholder="예: ~ 사이에서 갈등하다"></label></div>
+  <label><span>예문 (선택)</span><input id="a_ex" autocomplete="off" placeholder="예: She was torn between the two cakes."></label>
+  <label><span>메모 (선택: 영어 정의, 뉘앙스)</span><input id="a_note" autocomplete="off"></label>
+  <div class="row"><span class="hint" id="fmsg">${esc(addMsg)}</span><span>${cap.sample?'<button type="button" class="btn" data-a="fill">AI로 뜻·예문 채우기</button> ':''}<button class="btn pri">추가 <kbd>Enter</kbd></button></span></div></form></section>
+  <details class="panel"${tin||tprev.length||tmsg?' open':''}><summary><h2>여러 개 한 번에 붙여 넣기</h2></summary>
+  <p class="hint">메모해 둔 내용을 통째로 붙여 넣으세요. <b>표현 : 뜻</b>, <b>ex) 예문</b>, <b>**굵은 표현**</b>이 든 문장, 문장 한 줄씩 모두 알아봅니다. speak, power english 같은 머리말 줄은 출처로 쓰이고, 한국어 뜻은 줄 끝에 <b>| 뜻</b>으로 붙일 수 있어요.</p>
+  <textarea id="tin" rows="7" placeholder="power english&#10;- tough call : a difficult decision&#10;- ex) Choosing a gift was a tough call.&#10;speak&#10;- I prefer solo trips because they’re flexible.">${esc(tin)}</textarea>
+  <div class="row" style="margin-top:10px"><span class="hint">${esc(tmsg)}</span><span>${cap.sample?`<button class="btn pri" data-a="tai"${tbusy?' disabled':''}>AI로 뜻·예문 채워 정리</button> `:''}<button class="btn${cap.sample?'':' pri'}" data-a="tparse">정리하기</button></span></div>
+  ${tprev.length?`<div class="prev">${tprev.map((p,i)=>`<div class="pv"><div class="grid2"><label><span>영어</span><input data-ti="${i}" data-tf="en" value="${esc(p.en)}" autocomplete="off"></label><label><span>한국어 뜻</span><input data-ti="${i}" data-tf="ko" value="${esc(p.ko)}" placeholder="뜻을 적어 주세요" autocomplete="off"></label></div>
+    <div class="row"><span class="hint">${[p.src,p.def&&('정의: '+p.def),p.ex&&('예문: '+p.ex),p.note].filter(Boolean).map(esc).join(' · ')||'&nbsp;'}</span><button class="btn ghost" data-a="tdel" data-v="${i}">빼기</button></div></div>`).join('')}
+    <div class="row" style="margin-top:12px"><span class="hint">한국어 뜻이나 영어 정의 중 하나는 있어야 추가돼요.</span><button class="btn pri" data-a="tadd">${tprev.length}개 카드로 추가</button></div></div>`:''}</details>
+  ${cap.sample?`<details class="panel gen"${gens.length||genMsg?' open':''}><summary><h2>상황별 표현 추천받기</h2></summary><div class="grid2"><label><span>상황이나 주제</span><input id="gt" placeholder="예: 회의에서 반대 의견, 호텔 체크인" autocomplete="off"></label><label><span>수준</span><select id="gl"><option>intermediate</option><option>beginner</option><option>advanced</option></select></label></div>
+  <button class="btn pri" data-a="gen">표현 6개 추천</button><p class="hint">${esc(genMsg)}</p>
+  ${gens.length?gens.map((g,i)=>`<label><input type="checkbox" data-g="${i}" checked><div><div style="font:19px 'DM Serif Display',serif">${esc(g.en)}</div><div>${esc(g.ko)}</div><div class="hint">${esc(g.note)}</div></div></label>`).join('')+'<div class="row" style="margin-top:12px"><span></span><button class="btn pri" data-a="addgen">선택한 표현 추가</button></div>':''}</details>`:''}
+  <section class="panel"><h2>오늘 추가한 표현 ${mine.length}개</h2>${mine.length?mine.map(c=>`<div class="item"><div><div class="en2">${esc(c.en)}</div><div>${esc(meaning(c))}</div>${c.ex?`<div class="ex2">${esc(c.ex)}</div>`:''}<div class="hint">${esc(c.tag||'기타')}</div></div><div class="acts">${canSpeak()?`<button class="btn icon ghost" data-a="sayid" data-v="${c.id}" aria-label="발음 듣기">${ICON.spk}</button>`:''}<button class="btn ghost" data-a="rmt" data-v="${c.id}" style="color:var(--red)">${delId===c.id?'정말 삭제':'삭제'}</button></div></div>`).join(''):'<p class="hint">아직 없어요. 위에서 첫 표현을 추가해 보세요.</p>'}</section>`;
+}
+let saveTimer=null;
+async function fill(){
+  const en=$('#a_en').value.trim(),m=$('#fmsg');if(!cap.sample)return;if(!en){m.textContent='영어 표현을 먼저 적어 주세요.';$('#a_en').focus();return}
+  m.textContent='AI가 채우는 중…';const exv=$('#a_ex').value.trim();
+  try{const v=await cap.sample.json(`A Korean adult learner wants a flashcard for this spoken English expression or sentence: "${en}"${exv?` (their example sentence: "${exv}")`:''}.
+Return only a JSON object with keys "ko" (short, natural Korean meaning), "ex" (one natural everyday example sentence using it; "" if the input is already a full sentence), "def" (short English definition; "" for full sentences), "fix" (the corrected expression if it has a grammar or spelling mistake, otherwise "").`,{modelTier:'quick'});
+    const o=Array.isArray(v)?v[0]:v;if(!o||typeof o!=='object')throw 0;
+    const set=(id,val)=>{const el=$(id);if(el&&!el.value.trim()&&typeof val==='string')el.value=val};
+    set('#a_ko',o.ko);set('#a_ex',o.ex);set('#a_note',o.def);
+    m.textContent=typeof o.fix==='string'&&o.fix&&norm(o.fix)!==norm(en)?`고친 표현 제안: ${o.fix}`:'채웠어요. 확인하고 추가하세요.'}
+  catch(e){if(e&&e.code==='not_granted'){cap.sample=null}m.textContent='지금은 채울 수 없어요. 직접 적어 주세요.'}
+}
+function qPool(days){const from=days?addDays(today(),-(days-1)):'';return S.cards.filter(c=>meaning(c)&&(!days||cardDate(c)>=from))}
+function startQuiz(ids){
+  const pool=ids?ids.map(byId).filter(Boolean):shuffle(qPool(qDays)).slice(0,20);if(!pool.length)return;
+  const all=[...new Set(S.cards.map(meaning).filter(Boolean))];
+  quiz={i:0,ok:0,pick:null,wrong:[],items:shuffle(pool).map(c=>{const ans=meaning(c);return{id:c.id,ans,opts:shuffle([ans,...shuffle(all.filter(m=>m!==ans)).slice(0,3)])}})};
+  renderMain();playQ();
+}
+function playQ(slow){const q=quiz&&quiz.items[quiz.i];if(q)speak(byId(q.id).en,slow?0.75:0)}
+function pick(k){const q=quiz.items[quiz.i];if(!q||quiz.pick!=null)return;quiz.pick=k;const c=byId(q.id),lg=lgToday();lg.q=(lg.q||0)+1;
+  if(q.opts[k]===q.ans){quiz.ok++;lg.qok=(lg.qok||0)+1}else{quiz.wrong.push(q.id);if(c.reps){c.box=0;c.due=today()}}
+  touch();renderMain()}
+function nextQ(){quiz.i++;quiz.pick=null;renderMain();if(quiz.i<quiz.items.length)playQ();else if(cap.artifact&&dirty)setTimeout(save,2500)}
+function vQuiz(){
+  const rng=`<div class="seg" role="group" aria-label="퀴즈 범위">${[[7,'최근 7일'],[14,'최근 2주'],[0,'전체']].map(([d,l])=>`<button data-a="qdays" data-v="${d}" aria-pressed="${qDays===d}">${l}</button>`).join('')}</div>`;
+  if(!quiz){const n=qPool(qDays).length;
+    return `<div class="row">${rng}</div><div class="empty"><div class="big">${n}</div><h2 style="margin-top:12px">${qDays?`최근 ${qDays}일 동안 배운 표현`:'전체 표현'}</h2>
+    <p class="hint">영어 표현을 듣고 알맞은 뜻을 4개 중에서 고르세요. 한 번에 최대 20문제가 나와요.<br>틀린 표현은 오늘 복습 카드에 다시 올라가요.</p>
+    ${n?`<button class="btn pri" data-a="qstart" style="margin-top:12px">듣기 퀴즈 시작</button>`:'<p class="hint">이 기간에 적은 표현이 없어요. 범위를 넓혀 보세요.</p>'}</div>`}
+  const N=quiz.items.length;
+  if(quiz.i>=N){const pct=Math.round(quiz.ok/N*100);
+    return `<div class="empty"><div class="big">${quiz.ok} / ${N}</div><h2 style="margin-top:12px">${pct>=80?'잘 들었어요!':pct>=50?'조금만 더 들어 봐요':'다시 한 번 들어 봐요'}</h2><p class="hint">정답률 ${pct}%${quiz.wrong.length&&cap.artifact?' · 결과를 저장하는 중이에요':''}</p></div>
+    ${quiz.wrong.length?`<section class="panel"><h2>틀린 표현 ${quiz.wrong.length}개</h2>${quiz.wrong.map(byId).filter(Boolean).map(c=>`<div class="item"><div><div class="en2">${esc(c.en)}</div><div>${esc(meaning(c))}</div>${c.ex?`<div class="ex2">${esc(c.ex)}</div>`:''}</div><div class="acts">${canSpeak()?`<button class="btn icon ghost" data-a="sayid" data-v="${c.id}" aria-label="발음 듣기">${ICON.spk}</button>`:''}</div></div>`).join('')}</section>`:''}
+    <div class="row" style="justify-content:center">${quiz.wrong.length?'<button class="btn pri" data-a="qwrong">틀린 것만 다시</button>':''}<button class="btn" data-a="qstart">새로 풀기</button><button class="btn ghost" data-a="qend">범위 고르기</button></div>`}
+  const q=quiz.items[quiz.i],c=byId(q.id),done=quiz.pick!=null,ok=done&&q.opts[quiz.pick]===q.ans;
+  return `<div class="row"><span class="hint">${qDays?`최근 ${qDays}일`:'전체'} 듣기 퀴즈 · 맞힌 문제 ${quiz.ok}</span><span class="prog">${quiz.i+1} / ${N}</span></div><div class="pbar"><i style="width:${quiz.i/N*100}%"></i></div>
+  <div class="deck"><article class="card qcard"><div class="meta"><span>${c.tag?`<span class="tag">${esc(c.tag)}</span> `:''}${esc(c.date||'')}</span><span>뜻 고르기</span></div>
+  <div class="qplay"><button class="btn play" data-a="qplay" aria-label="다시 듣기">${ICON.spk}</button><div><button class="btn ghost" data-a="qslow">천천히 듣기</button>${c.ex?'<button class="btn ghost" data-a="qex">예문 듣기</button>':''}</div></div>
+  ${done?`<p class="en">${esc(c.en)}</p>${c.ex?`<p class="ex">${esc(c.ex)}</p>`:''}`:canSpeak()?'<p class="hint">잘 듣고 뜻을 고르세요 · 다시 듣기 <kbd>P</kbd></p>':`<p class="en">${esc(c.en)}</p><p class="hint">이 환경은 음성을 지원하지 않아 글자로 보여 드려요.</p>`}
+  </article></div>
+  <div class="opts">${q.opts.map((o,k)=>`<button data-a="qpick" data-v="${k}" class="${done?(o===q.ans?'right':k===quiz.pick?'wrongp':''):''}"${done?' disabled':''}><span class="k">${k+1}</span><span>${esc(o)}</span></button>`).join('')}</div>
+  ${done?`<div class="row" style="margin-top:16px"><b style="color:${ok?'var(--ok)':'var(--red)'}">${ok?'정답이에요!':'아쉬워요. 정답을 확인하세요'+(c.reps?' · 오늘 복습 카드에 추가했어요':'')}</b><button class="btn pri" data-a="qnext">${quiz.i+1<N?'다음 문제':'결과 보기'} <kbd>Enter</kbd></button></div>`:''}`;
+}
+function vReview(){
+  return `<div class="seg wide" role="group" aria-label="복습 종류" style="margin-bottom:18px"><button data-a="rv" data-v="cards" aria-pressed="${rv==='cards'}">오늘의 복습 카드</button><button data-a="rv" data-v="quiz" aria-pressed="${rv==='quiz'}">주간 듣기 퀴즈</button></div>${rv==='quiz'?vQuiz():vCards()}`;
+}
+function renderMain(){app.innerHTML=({today:vToday,review:vReview,list:vList,stats:vStats})[tab]();renderHead()}
+function route(){const h=location.hash.slice(1);const prev=tab;tab=TABS[h]?h:'today';editId=delId=null;if(tab==='review'&&(!ses||ses.i>=ses.q.length)&&!(ses&&ses.done)){const q=queue();if(q.length)newSes(q)}renderMain();scrollTo(0,0);if(prev==='today'&&tab!=='today'&&dirty&&cap.artifact)save()}
+
+app.addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]');if(g){rv=g.dataset.go;if(location.hash==='#review'){e.preventDefault();renderMain()}return}
+  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v;
+  if(a==='mic')return mic();
+  if(a==='reveal')reveal();
+  else if(a==='rate')rate(+v);
+  else if(a==='say')speak(cur().en);
+  else if(a==='sayid')speak(byId(v).en);
+  else if(a==='sayex')speak(cur().ex||cur().en);
+  else if(a==='rv'){rv=v;renderMain()}
+  else if(a==='qdays'){qDays=+v;quiz=null;renderMain()}
+  else if(a==='qstart')startQuiz();
+  else if(a==='qwrong')startQuiz(quiz.wrong.slice());
+  else if(a==='qend'){quiz=null;renderMain()}
+  else if(a==='qplay')playQ();
+  else if(a==='qslow')playQ(true);
+  else if(a==='qex'){const q=quiz.items[quiz.i];speak(byId(q.id).ex)}
+  else if(a==='qpick')pick(+v);
+  else if(a==='qnext')nextQ();
+  else if(a==='tparse'){tprev=parseNotes(tin);tmsg=tprev.length?'정리했어요. 뜻을 확인·입력한 뒤 추가하세요.':'표현을 찾지 못했어요.';renderMain()}
+  else if(a==='tai')todayAI();
+  else if(a==='tdel'){tprev.splice(+v,1);renderMain()}
+  else if(a==='tadd')todayAdd();
+  else if(a==='fb')feedback();
+  else if(a==='mode'){S.set.mode=v;touch();if(ses){ses.shown=false}renderMain()}
+  else if(a==='more'){newSes(queue(5));renderMain()}
+  else if(a==='gen')generate();
+  else if(a==='fill')fill();
+  else if(a==='src'){S.set.src=v;touch();app.querySelectorAll('[data-a=src]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===v))}
+  else if(a==='rmt'){if(delId===v){S.cards=S.cards.filter(c=>c.id!==v);delId=null;touch()}else delId=v;renderMain()}
+  else if(a==='addgen'){const pick=gens.filter((g,i)=>{const c=app.querySelector(`[data-g="${i}"]`);return c&&c.checked});const n=addCards(pick);gens=[];genMsg=n+'개를 추가했어요.';renderMain()}
+  else if(a==='edit'){editId=v;delId=null;$('#rows').innerHTML=rowsHTML()}
+  else if(a==='cancel'){editId=null;$('#rows').innerHTML=rowsHTML()}
+  else if(a==='del'){if(delId===v){S.cards=S.cards.filter(c=>c.id!==v);delId=null;touch();renderMain()}else{delId=v;$('#rows').innerHTML=rowsHTML()}}
+  else if(a==='copy'){navigator.clipboard.writeText(JSON.stringify({cards:S.cards,log:S.log,set:S.set})).then(()=>{$('#bmsg').textContent='복사했어요. 메모장 등에 붙여 넣어 보관하세요.'},()=>{$('#imp').value=JSON.stringify({cards:S.cards,log:S.log,set:S.set});$('#bmsg').textContent='아래 칸의 내용을 직접 복사하세요.'})}
+  else if(a==='imp'){try{const d=JSON.parse($('#imp').value);if(!Array.isArray(d.cards))throw 0;const ids=new Set(S.cards.map(c=>c.en.toLowerCase()));
+    S.cards.push(...d.cards.filter(c=>c&&typeof c.en==='string'&&typeof c.ko==='string'&&!ids.has(c.en.toLowerCase())));Object.assign(S.log,d.log||{});touch();renderMain();$('#bmsg').textContent='불러왔어요.'}catch(x){$('#bmsg').textContent='백업 형식이 올바르지 않아요.'}}
+});
+function alertMsg(m){addMsg=m;renderMain()}
+document.addEventListener('click',e=>{if(e.target.closest('[data-a="save"]'))save()});
+app.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
+  if(f.id==='f1'){const en=$('#a_en').value.trim(),ko=$('#a_ko').value.trim();if(!en)return;
+    if(!ko){$('#fmsg').textContent=cap.sample?'한국어 뜻을 적거나 "AI로 뜻·예문 채우기"를 눌러 주세요.':'한국어 뜻을 적어 주세요.';$('#a_ko').focus();return}
+    const n=addCards([{en,ko,ex:$('#a_ex').value,note:$('#a_note').value}]);addMsg=n?`"${en}" 추가했어요.`:'이미 있는 표현이에요.';renderMain();$('#a_en').focus()}
+  else if(f.dataset.edit){const c=byId(f.dataset.edit),fd=new FormData(f);for(const k of['en','ko','ex','note','tag'])c[k]=String(fd.get(k)||'').trim();editId=null;touch();$('#rows').innerHTML=rowsHTML()}});
+app.addEventListener('input',e=>{const t=e.target;
+  if(t.id==='att'&&ses)ses.attempt=t.value;
+  else if(t.id==='tin')tin=t.value;
+  else if(t.dataset.ti!=null){const p=tprev[+t.dataset.ti];if(p)p[t.dataset.tf]=t.value}
+  else if(t.id==='q'){qstr=t.value;$('#rows').innerHTML=rowsHTML()}});
+app.addEventListener('change',e=>{const t=e.target;
+  if(t.id==='qt'){qtag=t.value;$('#rows').innerHTML=rowsHTML()}
+  else if(t.id==='snew'){S.set.newPerDay=Math.max(0,Math.min(50,+t.value||0));touch()}
+  else if(t.id==='srate'){S.set.rate=+t.value;touch();if(cap.tts&&cap.tts.setRate)try{cap.tts.setRate(S.set.rate)}catch(x){}}});
+document.addEventListener('keydown',e=>{
+  if(tab==='review'&&rv==='quiz'&&quiz&&quiz.i<quiz.items.length){if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+    if(quiz.pick==null&&e.key.length===1&&'1234'.includes(e.key)&&+e.key<=quiz.items[quiz.i].opts.length)pick(+e.key-1);
+    else if(quiz.pick!=null&&(e.key==='Enter'||e.key===' ')){e.preventDefault();nextQ()}
+    else if(e.key==='p'||e.key==='P')playQ();
+    return}
+  if(tab!=='review'||rv!=='cards'||!cur())return;const tg=e.target.tagName;
+  if(tg==='TEXTAREA'||tg==='INPUT'||tg==='SELECT'){if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();reveal()}return}
+  if(e.key===' '&&!ses.shown){e.preventDefault();reveal()}
+  else if(ses.shown&&'1234'.includes(e.key)&&e.key.length===1)rate(+e.key-1);
+  else if(e.key==='p'||e.key==='P')speak(cur().en);
+});
+addEventListener('hashchange',route);
+route();
+
+(async()=>{
+  const use=n=>window.claude&&typeof window.claude.use==='function'?window.claude.use(n).catch(()=>null):Promise.resolve(null);
+  const [a,t,d,s]=await Promise.all(['artifact','tts','dictation','sample'].map(use));
+  cap={artifact:a,tts:t,dict:d,sample:s};
+  if(d){d.onFinal(({text})=>{if(!ses)return;ses.attempt=((ses.attempt||'')+' '+text).trim();const x=$('#att');if(x)x.value=ses.attempt});
+    d.onPartial(({text})=>{const x=$('#att');if(x&&ses)x.value=((ses.attempt||'')+' '+text).trim()});
+    d.onState(({state})=>{listening=state==='listening';const b=$('#mic');if(b)b.classList.toggle('on',listening)})}
+  const x=$('#att'),keep=x&&document.activeElement===x;renderMain();if(keep&&$('#att'))$('#att').focus();
+})();
+}
+</script></body></html>
