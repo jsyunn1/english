@@ -76,7 +76,7 @@ label{display:block;font-size:14px;font-weight:500;margin-bottom:12px}label span
 .hb{display:grid;grid-template-columns:7em minmax(0,1fr) 3em;gap:10px;align-items:center;margin:8px 0;font-size:14px}.hb i{display:block;height:14px;border-radius:7px;background:var(--blue)}.hb b{text-align:right}
 .hero{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:end;justify-content:space-between;margin-bottom:20px}.hero .hint{margin:0}
 .h2b{font-size:clamp(22px,3.4vw,30px);line-height:1.2;margin:4px 0 0;text-wrap:balance}
-.todo{display:flex;flex-wrap:wrap;gap:8px}.todo .btn{text-decoration:none}.todo b{color:var(--blue);font-size:18px}
+.todo{display:flex;flex-wrap:wrap;gap:8px}.todo .btn,a.btn{text-decoration:none}.todo b{color:var(--blue);font-size:18px}
 .prev{margin-top:16px;border-top:1px solid var(--line)}.pv{padding:12px 0;border-bottom:1px solid var(--line)}.pv label{margin-bottom:6px}
 .seg.wide{display:flex}.seg.wide button{flex:1;font-size:15px}
 .qplay{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;margin:26px 0 8px}.qplay .play{margin:0}
@@ -98,6 +98,7 @@ details.panel summary{cursor:pointer;list-style:none;display:flex;align-items:ce
 {
 const SCRIPT=document.currentScript.textContent,STYLE=document.getElementById('css').textContent;
 let S=JSON.parse(document.getElementById('state').textContent);
+const SHEET_DEF='1bS7mjED0Ydp2ZprVdTaVOQ_NbqYOLwgzTJNMRDh0EQg';
 const LS='eng-review-v1',IV=[0,1,2,4,7,14,30,60,120],TABS={today:'표현 입력',review:'복습',list:'표현 목록',stats:'기록·설정'};
 const $=s=>document.querySelector(s),app=$('#app');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -110,7 +111,8 @@ let cap={artifact:null,tts:null,dict:null,sample:null},dirty=false,saving=false,
 let tab='today',ses=null,qstr='',qtag='',editId=null,delId=null,gens=[],genMsg='',addMsg='',fillMsg='';
 const EMB=S.savedAt||0;
 try{const d=JSON.parse(localStorage.getItem(LS)||'null');if(d&&d.S&&d.origin===EMB){S=d.S;dirty=!!d.dirty}}catch(e){}
-S.set=Object.assign({newPerDay:10,rate:1,mode:'speak',src:'Speak'},S.set);delete S.set.docId;S.log=S.log||{};delete S.synced;delete S.lastSync;
+S.set=Object.assign({newPerDay:10,rate:1,mode:'speak',src:'Speak',sheet:SHEET_DEF},S.set);delete S.set.docId;S.log=S.log||{};delete S.synced;delete S.lastSync;
+for(const c of S.cards)if(/^dI loved the content of your presentation/.test(c.en))c.en="I loved the content of your presentation, but your delivery could be improved. Definitely on the right track, though!";
 const byId=id=>S.cards.find(c=>c.id===id);
 const lgToday=()=>S.log[today()]||(S.log[today()]={n:0,nw:0});
 
@@ -176,7 +178,7 @@ async function generate(){
 }
 function addCards(list){const t=today();let n=0;S.secN=(S.secN||0)+1;const tag=S.set.src==='기타'?'':S.set.src;
   for(const x of list){const en=String(x.en||'').trim(),ko=String(x.ko||'').trim();if(!en||!ko||S.cards.some(c=>norm(c.en)===norm(en)))continue;
-    S.cards.push({id:uid(),en,ko,def:String(x.def||'').trim(),ex:String(x.ex||'').trim(),note:String(x.note||'').trim(),tag:x.tag!=null?String(x.tag).trim():tag,date:todayLabel(),sec:'manual',ord:S.secN,box:0,reps:0,due:t,added:t});n++}
+    S.cards.push({id:uid(),en,ko,def:String(x.def||'').trim(),ex:String(x.ex||'').trim(),note:String(x.note||'').trim(),tag:x.tag!=null?String(x.tag).trim():tag,date:todayLabel(),sec:'manual',ord:ordOf(t),box:0,reps:0,due:t,added:t});n++}
   if(n){touch();if(ses&&ses.i>=ses.q.length&&!ses.done)ses=null}return n}
 const act=d=>{const l=S.log[d];return l?(l.n||0)+(l.q||0):0};
 function streak(){let n=0,d=today();if(!act(d))d=addDays(d,-1);while(act(d)){n++;d=addDays(d,-1)}return n}
@@ -195,6 +197,70 @@ Do not create cards that duplicate these existing ones: ${have.join(' / ')||'(no
 Return only a JSON array of objects with keys sec, en, ko, def, ex, src, fix.
 
 ${pend.map((s,i)=>`[${i+1}] ${s.label}\n${s.text}`).join('\n\n')}`;
+
+/* ---- Google Sheet sync: the sheet holds the expressions, this page keeps review progress ---- */
+let sy={st:'',msg:'',at:0},syncing=null;
+const ordOf=iso=>+String(iso||today()).replace(/-/g,'')||0;
+const isoLabel=iso=>{const [y,m,d]=iso.split('-').map(Number);return `${y}.${m}.${d}.(${WD[new Date(y,m-1,d).getDay()]})`};
+function sheetId(v){const m=String(v||'').match(/\/d\/([a-zA-Z0-9_-]{20,})/)||String(v||'').trim().match(/^([a-zA-Z0-9_-]{20,})$/);return m?m[1]:''}
+function sheetURL(v){v=String(v||'').trim();if(!v)return '';
+  if(/output=(csv|tsv)/.test(v))return v;const id=sheetId(v);if(!id)return '';const g=v.match(/[#&?]gid=(\d+)/);
+  return `https://docs.google.com/spreadsheets/d/${id}/gviz/tq?tqx=out:csv&headers=1${g?'&gid='+g[1]:''}`}
+const sheetEdit=()=>{const id=sheetId(S.set.sheet);return id?`https://docs.google.com/spreadsheets/d/${id}/edit`:''};
+function parseCSV(t){const rows=[];let row=[],f='',q=false;
+  for(let i=0;i<t.length;i++){const ch=t[i];
+    if(q){if(ch==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=ch}
+    else if(ch==='"')q=true;else if(ch===','){row.push(f);f=''}
+    else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}
+    else f+=ch}
+  if(f||row.length){row.push(f);rows.push(row)}return rows}
+function toISO(v){v=String(v||'').trim();if(!v)return '';let m;const z=n=>String(n).padStart(2,'0');
+  if(m=v.match(/^(20\d\d)\s*[-./]\s*(\d{1,2})\s*[-./]\s*(\d{1,2})/))return `${m[1]}-${z(m[2])}-${z(m[3])}`;
+  if(m=v.match(/^(\d{1,2})\/(\d{1,2})\/(20\d\d)/))return `${m[3]}-${z(m[1])}-${z(m[2])}`;
+  if(m=v.match(/^(\d{2})(\d{2})(\d{2})(\D|$)/))return `20${m[1]}-${m[2]}-${m[3]}`;
+  const d=new Date(v);return isNaN(d)?'':d.toLocaleDateString('sv-SE')}
+function readRows(rows){
+  const h=(rows[0]||[]).map(x=>x.trim().toLowerCase());
+  const col=(fb,...keys)=>{const i=h.findIndex(x=>keys.some(k=>x.includes(k)));return i>=0?i:fb};
+  const C={date:col(0,'날짜','date'),src:col(1,'출처','source'),en:col(2,'표현','english','expression'),ko:col(3,'뜻','korean','meaning'),
+    def:col(4,'정의','definition'),ex:col(5,'예문','example'),note:col(6,'메모','note'),ielts:col(7,'ielts')};
+  const g=(r,k)=>String(r[C[k]]??'').trim();
+  return rows.slice(1).map(r=>({date:toISO(g(r,'date')),tag:g(r,'src').replace(/^기타$/,''),en:g(r,'en'),ko:g(r,'ko'),def:g(r,'def'),ex:g(r,'ex'),note:g(r,'note'),ielts:!!g(r,'ielts')})).filter(r=>r.en&&(r.ko||r.def))}
+function mergeRows(rows){
+  const t=today(),idx=new Map(S.cards.map(c=>[norm(c.en),c])),keep=new Set();let add=0,upd=0,del=0;
+  for(const r of rows){const k=norm(r.en);if(!k||keep.has(k))continue;keep.add(k);
+    const c=idx.get(k),date=r.date?isoLabel(r.date):(c&&c.date)||todayLabel(),ord=ordOf(r.date||(c?cardDate(c):t));
+    const v={en:r.en,ko:r.ko,def:r.def,ex:r.ex,note:r.note,tag:r.tag,date,ord,ielts:r.ielts,sheet:true};
+    if(c){if(Object.keys(v).some(x=>c[x]!==v[x])){Object.assign(c,v);upd++}}
+    else{S.cards.push(Object.assign({id:uid(),sec:'sheet',box:0,reps:0,due:t,added:t},v));add++}}
+  const gone=S.cards.filter(c=>c.sheet&&!keep.has(norm(c.en)));
+  if(gone.length&&gone.length<=Math.max(5,keep.size/2)){const g=new Set(gone);S.cards=S.cards.filter(c=>!g.has(c));del=gone.length}
+  return{add,upd,del,skipDel:gone.length-del}}
+async function sync(manual){
+  if(syncing)return syncing;const u=sheetURL(S.set.sheet);
+  if(!u){sy={st:'off',msg:'구글 시트가 연결되어 있지 않아요. 기록·설정에서 시트 주소를 넣어 주세요.',at:0};renderMain();return}
+  sy.st='busy';sy.msg='시트를 읽는 중…';if(manual)renderMain();
+  syncing=(async()=>{
+    try{const res=await fetch(u,{cache:'no-store'});const txt=await res.text();
+      if(!res.ok||/^\s*</.test(txt))throw new Error('share');
+      const rows=readRows(parseCSV(txt));if(!rows.length)throw new Error('empty');
+      const r=mergeRows(rows);if(r.add||r.upd||r.del||!S.set.sheetOk){S.set.sheetOk=true;touch();if(ses&&ses.i>=ses.q.length&&!ses.done)ses=null}
+      sy={st:'ok',at:Date.now(),msg:([r.add&&`새 표현 ${r.add}개`,r.upd&&`수정 ${r.upd}개`,r.del&&`삭제 ${r.del}개`].filter(Boolean).join(' · ')||'바뀐 내용 없음')+(r.skipDel?` (시트에서 사라진 ${r.skipDel}개는 실수일 수 있어 남겨 뒀어요)`:'')}}
+    catch(e){sy={st:'err',at:sy.at,msg:e&&e.message==='empty'?'시트에서 표현을 찾지 못했어요. 첫 번째 탭에 「영어 표현」「한국어 뜻」 열이 있는지 확인해 주세요.':'시트를 읽지 못했어요. 시트의 공유 설정이 「링크가 있는 모든 사용자 · 뷰어」인지, 인터넷이 연결되어 있는지 확인해 주세요.'}}
+    syncing=null;renderMain()})();
+  return syncing}
+const appOnly=()=>S.set.sheetOk?S.cards.filter(c=>!c.sheet):[];
+function sheetTSV(list){const f=v=>String(v||'').replace(/[\t\r\n]+/g,' ');
+  return list.map(c=>[cardDate(c)||c.added||today(),c.tag||'기타',c.en,c.ko,c.def,c.ex,c.note,c.ielts?'Y':''].map(f).join('\t')).join('\n')}
+function copyTSV(){const txt=sheetTSV(appOnly()),box=$('#tsv');
+  const done=()=>{sy.msg=`${appOnly().length}개를 복사했어요. 시트 「표현」 탭 맨 아래 빈 줄의 A열을 누르고 붙여 넣은 뒤 「지금 동기화」를 누르세요.`;renderMain()};
+  navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(txt).then(done,()=>{if(box){box.hidden=false;box.value=txt;box.select()}}):(box&&(box.hidden=false,box.value=txt))}
+function sheetPanel(){const n=appOnly().length,url=sheetEdit(),when=sy.at?new Date(sy.at).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'}):'';
+  const st=sy.st==='busy'?'읽는 중…':sy.st==='err'?'연결 오류':sy.st==='off'?'연결 안 됨':sy.at?`${when} 동기화`:'';
+  return `<section class="panel sheetp"><div class="row"><h2 style="margin:0">구글 시트 <span class="hint" style="font-weight:400">${esc(st)}</span></h2>
+  <span>${url?`<a class="btn" href="${esc(url)}" target="_blank" rel="noopener">시트 열기</a> `:''}<button class="btn pri" data-a="sync"${sy.st==='busy'?' disabled':''}>지금 동기화</button></span></div>
+  <p class="hint" style="margin:10px 0 0">표현은 시트에 적고, 복습은 여기서 하세요. 앱을 열 때마다 시트를 다시 읽어요.${sy.msg?`<br><b style="color:${sy.st==='err'?'var(--red)':'var(--ink)'}">${esc(sy.msg)}</b>`:''}</p>
+  ${n?`<div class="row" style="margin-top:12px"><span class="hint">이 화면에서 직접 추가해 시트에 없는 표현 <b>${n}</b>개</span><button class="btn" data-a="tsv">시트용으로 복사</button></div><textarea id="tsv" rows="3" hidden readonly style="margin-top:8px"></textarea>`:''}</section>`}
 function renderHead(){
   const left=ses&&ses.i<ses.q.length?ses.q.length-ses.i:queue().length;
   $('#chips').innerHTML=`<span class="chip"><b>${left}</b>오늘 남은 카드</span><span class="chip"><b>${streak()}</b>일 연속</span><span class="chip"><b>${S.cards.length}</b>표현</span>`;
@@ -221,17 +287,17 @@ function vCards(){
     ${ses.fb?`<div class="fb" id="fb">${esc(ses.fb)}</div>`:''}`:'';
   const rates=ses.shown?`<div class="rate">${['다시','어려움','알맞음','쉬움'].map((l,r)=>{const n=next(c,r);return`<button class="r${r}" data-a="rate" data-v="${r}">${l}<small>${n.days?n.days+'일 후':'오늘 다시'} · ${r+1}</small></button>`}).join('')}</div>`:'';
   return `<div class="row">${seg}<span class="prog">${ses.i+1} / ${ses.q.length}</span></div><div class="pbar"><i style="width:${ses.i/ses.q.length*100}%"></i></div>
-  <div class="deck"><article class="card"><div class="meta"><span>${c.tag?`<span class="tag">${esc(c.tag)}</span> `:''}${c.date?esc(c.date):''}</span><span>${c.reps?'복습 '+c.reps+'회째':'새 표현'}</span></div>${front}${tryBox}${back}</article></div>${rates}`;
+  <div class="deck"><article class="card"><div class="meta"><span>${c.ielts?'<span class="tag">IELTS</span> ':''}${c.tag?`<span class="tag">${esc(c.tag)}</span> `:''}${c.date?esc(c.date):''}</span><span>${c.reps?'복습 '+c.reps+'회째':'새 표현'}</span></div>${front}${tryBox}${back}</article></div>${rates}`;
 }
 function rowsHTML(){
-  const q=qstr.toLowerCase(),list=S.cards.filter(c=>(!qtag||c.tag===qtag)&&(!q||(c.en+' '+c.ko+' '+(c.note||'')+' '+(c.ex||'')+' '+(c.def||'')+' '+(c.date||'')).toLowerCase().includes(q)));
+  const q=qstr.toLowerCase(),list=S.cards.filter(c=>(!qtag||(qtag==='__ielts'?c.ielts:qtag==='__app'?!c.sheet:c.tag===qtag))&&(!q||(c.en+' '+c.ko+' '+(c.note||'')+' '+(c.ex||'')+' '+(c.def||'')+' '+(c.date||'')).toLowerCase().includes(q)));
   if(!list.length)return '<p class="hint" style="padding:20px 0">찾는 표현이 없어요.</p>';
-  return list.slice().reverse().map(c=>c.id===editId?`<form class="item" data-edit="${c.id}" style="display:block"><div class="grid2"><label><span>영어</span><input name="en" value="${esc(c.en)}" required></label><label><span>한국어</span><input name="ko" value="${esc(c.ko)}" required></label><label><span>예문</span><input name="ex" value="${esc(c.ex)}"></label><label><span>메모</span><input name="note" value="${esc(c.note)}"></label><label><span>분류</span><input name="tag" value="${esc(c.tag)}" list="tl2"></label></div><div class="row"><span></span><span><button type="button" class="btn ghost" data-a="cancel">취소</button> <button class="btn pri">저장</button></span></div></form>`
-   :`<div class="item"><div><div class="en2">${esc(c.en)}</div><div>${esc(c.ko)}</div>${c.ex?`<div class="ex2">${esc(c.ex)}</div>`:''}<div class="hint">${c.tag?esc(c.tag)+' · ':''}${c.date?esc(c.date)+' · ':''}<span class="dots" title="기억 단계">${[1,2,3,4,5].map(i=>`<i class="${(c.box||0)>=i*1.6?'on':''}"></i>`).join('')}</span> · ${c.reps?'다음 복습 '+esc(c.due):'아직 학습 전'}</div>${c.note?`<div class="hint">${esc(c.note)}</div>`:''}</div>
+  return list.slice().reverse().map(c=>c.id===editId?`<form class="item" data-edit="${c.id}" style="display:block"><div class="grid2"><label><span>영어</span><input name="en" value="${esc(c.en)}" required></label><label><span>한국어</span><input name="ko" value="${esc(c.ko)}" required></label><label><span>예문</span><input name="ex" value="${esc(c.ex)}"></label><label><span>메모</span><input name="note" value="${esc(c.note)}"></label><label><span>분류</span><input name="tag" value="${esc(c.tag)}" list="tl2"></label></div><div class="row"><span class="hint">${c.sheet?'시트에서 불러온 표현이라 다음 동기화 때 시트 내용으로 돌아가요. 시트에서 고쳐 주세요.':''}</span><span><button type="button" class="btn ghost" data-a="cancel">취소</button> <button class="btn pri">저장</button></span></div></form>`
+   :`<div class="item"><div><div class="en2">${esc(c.en)}</div><div>${esc(c.ko)}</div>${c.ex?`<div class="ex2">${esc(c.ex)}</div>`:''}<div class="hint">${c.ielts?'<span class="tag">IELTS</span> ':''}${c.tag?esc(c.tag)+' · ':''}${c.date?esc(c.date)+' · ':''}${c.sheet||!S.set.sheetOk?'':'시트에 없음 · '}<span class="dots" title="기억 단계">${[1,2,3,4,5].map(i=>`<i class="${(c.box||0)>=i*1.6?'on':''}"></i>`).join('')}</span> · ${c.reps?'다음 복습 '+esc(c.due):'아직 학습 전'}</div>${c.note?`<div class="hint">${esc(c.note)}</div>`:''}</div>
    <div class="acts">${canSpeak()?`<button class="btn icon ghost" data-a="sayid" data-v="${c.id}" aria-label="발음 듣기">${ICON.spk}</button>`:''}<button class="btn ghost" data-a="edit" data-v="${c.id}">편집</button><button class="btn ghost" data-a="del" data-v="${c.id}" style="color:var(--red)">${delId===c.id?'정말 삭제':'삭제'}</button></div></div>`).join('');
 }
 function vList(){
-  return `<div class="row" style="margin-bottom:8px"><input id="q" type="search" placeholder="영어·한국어·메모 검색" value="${esc(qstr)}" style="flex:1 1 240px"><select id="qt" style="width:auto;flex:none"><option value="">전체 분류</option>${tags().map(t=>`<option${t===qtag?' selected':''}>${esc(t)}</option>`).join('')}</select></div>
+  return `<div class="row" style="margin-bottom:8px"><input id="q" type="search" placeholder="영어·한국어·메모 검색" value="${esc(qstr)}" style="flex:1 1 240px"><select id="qt" style="width:auto;flex:none"><option value="">전체 분류</option><option value="__ielts"${qtag==='__ielts'?' selected':''}>★ IELTS 표현</option><option value="__app"${qtag==='__app'?' selected':''}>시트에 없는 표현</option>${tags().map(t=>`<option${t===qtag?' selected':''}>${esc(t)}</option>`).join('')}</select></div>
   <datalist id="tl2">${tags().map(t=>`<option value="${esc(t)}">`).join('')}</datalist>
   <div id="rows">${rowsHTML()}</div>`;
 }
@@ -244,6 +310,9 @@ function vStats(){
   <section class="panel"><h2>기억 단계</h2>${g.map(([l,f])=>{const n=S.cards.filter(f).length;return`<div class="hb"><span>${l}</span><span><i style="width:${n/tot*100}%"></i></span><b>${n}</b></div>`}).join('')}</section>
   <section class="panel"><h2>설정</h2><div class="grid2"><label><span>하루 새 표현 수</span><input id="snew" type="number" min="0" max="50" value="${S.set.newPerDay}"></label><label><span>발음 속도</span><select id="srate">${[[0.8,'천천히'],[1,'보통'],[1.2,'빠르게']].map(([v,l])=>`<option value="${v}"${+S.set.rate===v?' selected':''}>${l}</option>`).join('')}</select></label></div>
   <p class="hint">${cap.artifact?'복습을 마치면 기록이 자동 저장되어 다른 기기에서도 이어서 볼 수 있어요.':'이 화면에서는 기록이 이 브라우저에만 저장돼요. 아래 백업 복사로 보관해 두세요.'}</p></section>
+  <section class="panel"><h2>구글 시트 연결</h2><label><span>시트 주소 또는 ID</span><input id="ssheet" value="${esc(S.set.sheet||'')}" placeholder="https://docs.google.com/spreadsheets/d/..." autocomplete="off"></label>
+  <p class="hint">시트의 공유 설정을 「링크가 있는 모든 사용자 · 뷰어」로 해 두어야 읽을 수 있어요. 첫 번째 탭의 「날짜·출처·영어 표현·한국어 뜻·영어 정의·예문·메모·IELTS」 열을 읽습니다. 복습 기록은 이 브라우저에 저장되니 가끔 아래 백업을 해 두세요.</p>
+  <div class="row"><span class="hint">${esc(sy.msg)}</span><button class="btn pri" data-a="sync">저장하고 동기화</button></div></section>
   <section class="panel"><h2>백업</h2><div class="row"><span class="hint" id="bmsg">표현과 기록 전체를 텍스트로 복사합니다.</span><button class="btn" data-a="copy">백업 복사</button></div>
   <textarea id="imp" rows="3" placeholder="복사해 둔 백업을 붙여 넣으세요" style="margin-top:12px"></textarea><div class="row" style="margin-top:10px"><span></span><button class="btn" data-a="imp">백업 불러오기</button></div></section>`;
 }
@@ -290,15 +359,16 @@ async function todayAI(){
 function todayAdd(){
   const t=today(),seen=new Set(S.cards.map(c=>norm(c.en)));let n=0;S.secN=(S.secN||0)+1;
   for(const p of tprev){const en=p.en.trim(),k=norm(en);if(!k||seen.has(k)||!(p.ko||p.def))continue;seen.add(k);
-    S.cards.push({id:uid(),en,ko:(p.ko||'').trim(),def:p.def||'',ex:p.ex||'',note:p.note||'',tag:p.src||(S.set.src==='기타'?'':S.set.src),date:todayLabel(),sec:'manual',ord:S.secN,box:0,reps:0,due:t,added:t});n++}
+    S.cards.push({id:uid(),en,ko:(p.ko||'').trim(),def:p.def||'',ex:p.ex||'',note:p.note||'',tag:p.src||(S.set.src==='기타'?'':S.set.src),date:todayLabel(),sec:'manual',ord:ordOf(t),box:0,reps:0,due:t,added:t});n++}
   const left=tprev.filter(p=>!(p.ko||p.def)&&!S.cards.some(c=>norm(c.en)===norm(p.en))),skip=tprev.length-n;tprev=left;if(!left.length)tin='';tmsg=n?`${n}개를 추가했어요. 오늘 복습 카드 맨 앞에 나와요.`+(skip?` (중복이거나 뜻이 비어 있는 ${skip}개는 빼고 남겨 뒀어요)`:''):'추가할 새 표현이 없어요. 이미 있거나 뜻이 비어 있어요.';
   if(n){touch();if(ses&&ses.i>=ses.q.length&&!ses.done)ses=null}renderMain();
 }
 function vToday(){
   const t=today(),d=new Date(),dueN=queue().length,wk=qPool(7).length,mine=S.cards.filter(c=>cardDate(c)===t).reverse(),src=S.set.src;
-  return `<section class="hero"><div><p class="hint">${d.getMonth()+1}월 ${d.getDate()}일 ${WD[d.getDay()]}요일</p><h2 class="h2b">오늘 배운 표현을 추가하세요</h2></div>
+  return `<section class="hero"><div><p class="hint">${d.getMonth()+1}월 ${d.getDate()}일 ${WD[d.getDay()]}요일</p><h2 class="h2b">오늘 배운 표현을 시트에 적고 복습하세요</h2></div>
   <div class="todo"><a class="btn" href="#review" data-go="cards">오늘의 복습 카드 <b>${dueN}</b></a><a class="btn" href="#review" data-go="quiz">이번 주 듣기 퀴즈 <b>${wk}</b></a></div></section>
-  <section class="panel"><div class="row" style="margin-bottom:14px"><h2 style="margin:0">표현 추가</h2><div class="seg" role="group" aria-label="출처">${['Speak','Power English','기타'].map(s=>`<button type="button" data-a="src" data-v="${s}" aria-pressed="${src===s}">${s}</button>`).join('')}</div></div>
+  ${sheetPanel()}
+  <section class="panel"><div class="row" style="margin-bottom:14px"><h2 style="margin:0">여기서 바로 추가 <span class="hint" style="font-weight:400">시트를 열기 어려울 때</span></h2><div class="seg" role="group" aria-label="출처">${['Speak','Power English','기타'].map(s=>`<button type="button" data-a="src" data-v="${s}" aria-pressed="${src===s}">${s}</button>`).join('')}</div></div>
   <form id="f1"><div class="grid2"><label><span>영어 표현 또는 문장</span><input id="a_en" required autocomplete="off" placeholder="예: be torn between"></label>
   <label><span>한국어 뜻</span><input id="a_ko" autocomplete="off" placeholder="예: ~ 사이에서 갈등하다"></label></div>
   <label><span>예문 (선택)</span><input id="a_ex" autocomplete="off" placeholder="예: She was torn between the two cakes."></label>
@@ -328,7 +398,7 @@ Return only a JSON object with keys "ko" (short, natural Korean meaning), "ex" (
     m.textContent=typeof o.fix==='string'&&o.fix&&norm(o.fix)!==norm(en)?`고친 표현 제안: ${o.fix}`:'채웠어요. 확인하고 추가하세요.'}
   catch(e){if(e&&e.code==='not_granted'){cap.sample=null}m.textContent='지금은 채울 수 없어요. 직접 적어 주세요.'}
 }
-function qPool(days){const from=days?addDays(today(),-(days-1)):'';return S.cards.filter(c=>meaning(c)&&(!days||cardDate(c)>=from))}
+function qPool(days){if(days<0)return S.cards.filter(c=>meaning(c)&&c.ielts);const from=days?addDays(today(),-(days-1)):'';return S.cards.filter(c=>meaning(c)&&(!days||cardDate(c)>=from))}
 function startQuiz(ids){
   const pool=ids?ids.map(byId).filter(Boolean):shuffle(qPool(qDays)).slice(0,20);if(!pool.length)return;
   const all=[...new Set(S.cards.map(meaning).filter(Boolean))];
@@ -341,9 +411,9 @@ function pick(k){const q=quiz.items[quiz.i];if(!q||quiz.pick!=null)return;quiz.p
   touch();renderMain()}
 function nextQ(){quiz.i++;quiz.pick=null;renderMain();if(quiz.i<quiz.items.length)playQ();else if(cap.artifact&&dirty)setTimeout(save,2500)}
 function vQuiz(){
-  const rng=`<div class="seg" role="group" aria-label="퀴즈 범위">${[[7,'최근 7일'],[14,'최근 2주'],[0,'전체']].map(([d,l])=>`<button data-a="qdays" data-v="${d}" aria-pressed="${qDays===d}">${l}</button>`).join('')}</div>`;
+  const rng=`<div class="seg" role="group" aria-label="퀴즈 범위">${[[7,'최근 7일'],[14,'최근 2주'],[0,'전체'],[-1,'IELTS']].map(([d,l])=>`<button data-a="qdays" data-v="${d}" aria-pressed="${qDays===d}">${l}</button>`).join('')}</div>`;
   if(!quiz){const n=qPool(qDays).length;
-    return `<div class="row">${rng}</div><div class="empty"><div class="big">${n}</div><h2 style="margin-top:12px">${qDays?`최근 ${qDays}일 동안 배운 표현`:'전체 표현'}</h2>
+    return `<div class="row">${rng}</div><div class="empty"><div class="big">${n}</div><h2 style="margin-top:12px">${qDays<0?'IELTS 표시한 표현':qDays?`최근 ${qDays}일 동안 배운 표현`:'전체 표현'}</h2>
     <p class="hint">영어 표현을 듣고 알맞은 뜻을 4개 중에서 고르세요. 한 번에 최대 20문제가 나와요.<br>틀린 표현은 오늘 복습 카드에 다시 올라가요.</p>
     ${n?`<button class="btn pri" data-a="qstart" style="margin-top:12px">듣기 퀴즈 시작</button>`:'<p class="hint">이 기간에 적은 표현이 없어요. 범위를 넓혀 보세요.</p>'}</div>`}
   const N=quiz.items.length;
@@ -352,7 +422,7 @@ function vQuiz(){
     ${quiz.wrong.length?`<section class="panel"><h2>틀린 표현 ${quiz.wrong.length}개</h2>${quiz.wrong.map(byId).filter(Boolean).map(c=>`<div class="item"><div><div class="en2">${esc(c.en)}</div><div>${esc(meaning(c))}</div>${c.ex?`<div class="ex2">${esc(c.ex)}</div>`:''}</div><div class="acts">${canSpeak()?`<button class="btn icon ghost" data-a="sayid" data-v="${c.id}" aria-label="발음 듣기">${ICON.spk}</button>`:''}</div></div>`).join('')}</section>`:''}
     <div class="row" style="justify-content:center">${quiz.wrong.length?'<button class="btn pri" data-a="qwrong">틀린 것만 다시</button>':''}<button class="btn" data-a="qstart">새로 풀기</button><button class="btn ghost" data-a="qend">범위 고르기</button></div>`}
   const q=quiz.items[quiz.i],c=byId(q.id),done=quiz.pick!=null,ok=done&&q.opts[quiz.pick]===q.ans;
-  return `<div class="row"><span class="hint">${qDays?`최근 ${qDays}일`:'전체'} 듣기 퀴즈 · 맞힌 문제 ${quiz.ok}</span><span class="prog">${quiz.i+1} / ${N}</span></div><div class="pbar"><i style="width:${quiz.i/N*100}%"></i></div>
+  return `<div class="row"><span class="hint">${qDays<0?'IELTS':qDays?`최근 ${qDays}일`:'전체'} 듣기 퀴즈 · 맞힌 문제 ${quiz.ok}</span><span class="prog">${quiz.i+1} / ${N}</span></div><div class="pbar"><i style="width:${quiz.i/N*100}%"></i></div>
   <div class="deck"><article class="card qcard"><div class="meta"><span>${c.tag?`<span class="tag">${esc(c.tag)}</span> `:''}${esc(c.date||'')}</span><span>뜻 고르기</span></div>
   <div class="qplay"><button class="btn play" data-a="qplay" aria-label="다시 듣기">${ICON.spk}</button><div><button class="btn ghost" data-a="qslow">천천히 듣기</button>${c.ex?'<button class="btn ghost" data-a="qex">예문 듣기</button>':''}</div></div>
   ${done?`<p class="en">${esc(c.en)}</p>${c.ex?`<p class="ex">${esc(c.ex)}</p>`:''}`:canSpeak()?'<p class="hint">잘 듣고 뜻을 고르세요 · 다시 듣기 <kbd>P</kbd></p>':`<p class="en">${esc(c.en)}</p><p class="hint">이 환경은 음성을 지원하지 않아 글자로 보여 드려요.</p>`}
@@ -385,6 +455,8 @@ app.addEventListener('click',e=>{
   else if(a==='qex'){const q=quiz.items[quiz.i];speak(byId(q.id).ex)}
   else if(a==='qpick')pick(+v);
   else if(a==='qnext')nextQ();
+  else if(a==='sync'){const i=$('#ssheet');if(i&&i.value.trim()!==(S.set.sheet||'')){S.set.sheet=i.value.trim();touch()}sync(true)}
+  else if(a==='tsv')copyTSV();
   else if(a==='tparse'){tprev=parseNotes(tin);tmsg=tprev.length?'정리했어요. 뜻을 확인·입력한 뒤 추가하세요.':'표현을 찾지 못했어요.';renderMain()}
   else if(a==='tai')todayAI();
   else if(a==='tdel'){tprev.splice(+v,1);renderMain()}
@@ -434,6 +506,8 @@ document.addEventListener('keydown',e=>{
 });
 addEventListener('hashchange',route);
 route();
+sync();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-sy.at>300000&&!(tab==='review'&&ses&&ses.i<ses.q.length))sync()});
 
 (async()=>{
   const use=n=>window.claude&&typeof window.claude.use==='function'?window.claude.use(n).catch(()=>null):Promise.resolve(null);
